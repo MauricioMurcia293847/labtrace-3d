@@ -9,7 +9,7 @@ Representación 3D interactiva de laboratorios, activos, incidencias y solucione
 ## Estado real
 Aplicación local conectada a **Supabase y MongoDB Atlas reales**, con 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones sintéticas DEMO persistidas. CRUD de las cuatro entidades, ciclo de incidencias, expediente y explorador con 20 estaciones verificados contra nube.
 
-37 pruebas unitarias y 12 pruebas locales de navegador pasan. Las pruebas live tienen 3 escenarios exitosos; la prueba de la segunda cuenta sin autorización está preparada pero su login devolvió invalid_credentials y requiere corregir sus variables temporales. GitHub y Vercel no están autorizados; no existe despliegue público.
+37 pruebas unitarias y 12 pruebas locales de navegador pasan. Los cuatro escenarios live están verificados: tres en la etapa anterior y la cuarta prueba repetida con éxito tras corregir la cuenta sin autorización. GitHub y Vercel no están autorizados; no existe despliegue público.
 
 [Informe y matriz de cumplimiento](docs/VALIDACION.md) · [Bases y configuración](docs/BASES_DE_DATOS.md) · [Arquitectura](docs/ARQUITECTURA.md).
 
@@ -36,7 +36,7 @@ Variables normales:
 
 Variables temporales de pruebas:
 - SEED_EMAIL / SEED_PASSWORD: cuenta DEMO autorizada.
-- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada, SIN cuentas_autorizadas; opcionales hasta completar esa prueba.
+- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada, SIN cuentas_autorizadas; temporales para repetir esa prueba ya verificada.
 - MONGODB_INIT_URI: opcional, solo si una migración futura requiere privilegios de inicialización separados. La aplicación no la utiliza.
 
 Retirar las variables temporales tras las pruebas. La app normal solo usa las cuatro variables de conexión. .env.local está ignorado y no versionado.
@@ -73,7 +73,7 @@ Las pruebas live crean registros TEST sintéticos, prueban CRUD y restricciones 
 ## Seguridad y límites
 RLS permanece habilitado. Todas las operaciones privadas verifican sesión y autorización. MongoDB corre solo en servidor Node.js por TLS. Cookies HttpOnly/SameSite y Secure en producción; Zod estricto, comprobación de origen, lectura HTTP limitada y errores sin secretos.
 
-Las referencias entre proveedores se comprueban en el servicio; no son FK ni transacciones distribuidas y tienen ventanas de concurrencia. Los listados/dashboard están limitados a 1,000 registros. Se verificaron 20 estaciones reales por laboratorio en navegador; no hay benchmark de hardware modesto. La rama de segunda cuenta authenticated sin autorización está bloqueada por sus credenciales de prueba; la renovación tras expiración prolongada sigue pendiente.
+Las referencias entre proveedores se comprueban en el servicio; no son FK ni transacciones distribuidas y tienen ventanas de concurrencia. Los listados/dashboard están limitados a 1,000 registros. Se verificaron 20 estaciones reales por laboratorio en navegador; no hay benchmark de hardware modesto. La rama de segunda cuenta authenticated sin autorización está verificada; la renovación tras expiración prolongada sigue pendiente.
 
 ## Evidencias y publicación
 [Explorador conectado a nube](docs/evidencias/nube-explorador-3d.png) · [Expediente del ciclo](docs/evidencias/nube-expediente-ciclo.png) · [Conteos persistidos](docs/evidencias/persistencia-nube.json).

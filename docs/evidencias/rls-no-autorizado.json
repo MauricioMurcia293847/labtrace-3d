@@ -1,10 +1,12 @@
 {
-  "fecha_informe": "2026-12-06T05:13:42.035Z",
-  "estado": "bloqueado_antes_de_evaluar_RLS",
-  "login": false,
-  "http": 400,
-  "codigo": "invalid_credentials",
-  "credenciales_presentes": true,
-  "cuenta_distinta_demo": true,
-  "accion": "Corregir valores directamente en .env.local; no repetir login hasta confirmación."
+  "fecha": "2026-12-06T05:17:38.418Z",
+  "sesion_real_no_autorizada": true,
+  "rpc_autorizacion": false,
+  "lecturas_filtradas": true,
+  "insercion_rechazada": true,
+  "actualizacion_y_eliminacion_sin_efecto": true,
+  "api_rechaza_cuenta": true,
+  "resultado": "passed",
+  "escenarios_ejecutados_esta_sesion": 1,
+  "limpieza_temporales_verificada": true
 }

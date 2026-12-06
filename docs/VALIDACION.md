@@ -50,7 +50,7 @@ Verificado:
 - Registro público deshabilitado y Email habilitado, consultados realmente en Auth.
 - Las variables permanecen en .env.local, ignorado y no versionado; no se mostraron sus valores.
 
-**Bloqueado antes de evaluar RLS:** el responsable creó una segunda cuenta y proporcionó RLS_TEST_EMAIL/RLS_TEST_PASSWORD. El intento real de login devolvió HTTP 400 / invalid_credentials. Se verificó que ambas variables existen, que el correo difiere de DEMO y que no se detectó un comentario # sin comillas en esa contraseña. Se solicitó corregir las credenciales en Auth/.env.local y se excluyó esa prueba de nuevas ejecuciones hasta confirmación. No es evidencia de fallo de RLS: no se obtuvo una sesión válida. El escenario está implementado. El rechazo anónimo no sustituye esa rama de RLS para authenticated. Tampoco se ha probado una renovación de cookie tras vencimiento prolongado.
+**Verificado tras corregir las credenciales:** la segunda cuenta confirmó una sesión real y es_autorizado=false. SELECT en laboratorios/equipos devolvió cero filas; INSERT fue rechazado con 42501; UPDATE y DELETE sobre un registro de control no tuvieron efecto. La cuenta autorizada comprobó que el registro seguía intacto. La API rechazó el login con 403 y la lectura posterior con 401. El intento previo invalid_credentials queda como antecedente resuelto. No se ha probado una renovación de cookie tras vencimiento prolongado.
 
 El responsable ejecutó el chequeo SQL de políticas/permisos y reportó 46 filas con las visibles en true. El agente no ejecutó ese catálogo mediante credenciales administrativas. El script actualizado incluye total_comprobaciones, comprobaciones_correctas y todas_correctas para que el primer resultado permita confirmar las 46 sin depender de paginación.
 
@@ -100,7 +100,7 @@ Evidencia: [fallos-controlados.json](evidencias/fallos-controlados.json), captur
 | npm run lint | Pasa |
 | npm run test:browser | 12 pasan, sin servicios reales, incluido motor aislado |
 | npm run build | Pasa, configuración real, rutas de producción generadas |
-| npm run test:live | 3 escenarios pasan; cuarta prueba bloqueada antes de evaluar RLS por invalid_credentials |
+| npm run test:live | 4 escenarios verificados en ejecuciones separadas: 3 en la etapa anterior y el cuarto repetido ahora con éxito |
 | npm run verify:supabase | Sesión/autorización reales y conteos 2/40 |
 | npm run verify:cloud -- --save | Conteos 2/40/6/3, cero huérfanos y validadores presentes |
 | npm run db:mongo | Primera inicialización y repetición exitosas |
@@ -124,7 +124,7 @@ Cambios de esta etapa: tests/live/cloud.spec.ts, playwright.live.config.ts, scri
 | Dos colecciones MongoDB | Creación, validación, índices, CRUD y recuperación reales verificados |
 | Persistencia en ambas nubes | Verificada con datos DEMO y clientes nuevos |
 | Integración en una aplicación | UUID, expediente, estados y ciclo completo verificados |
-| Autenticación y seguridad | Autorizado/anon/API verificados; rama de segunda cuenta bloqueada por autenticación de prueba |
+| Autenticación y seguridad | Autorizado, anon y authenticated sin autorización verificados; RLS y API rechazan acceso indebido |
 | Buenas prácticas y pruebas | Tipos/lint/build/unitarias/navegador/locales y nube ejecutadas |
 | Evidencias y fundamentos técnicos | Capturas y JSON reales, fuentes diferenciadas |
 | GitHub y despliegue | No autorizados; pendientes, sin URL pública |
@@ -135,11 +135,25 @@ Se mantienen commits locales y no hay remoto. Consultar git log para el commit d
 No hay atomicidad distribuida ni FK entre proveedores. Existe ventana de concurrencia entre comprobar referencias y escribir. Acceso directo autorizado a Supabase puede eludir comprobaciones MongoDB del servicio. Listados/dashboard limitados a 1,000 registros por entidad. No se probó concurrencia intensiva, expiración prolongada de sesión ni hardware modesto. ESLint 9 emitió aviso de fin de soporte, aunque el lint ejecutado funciona.
 
 ## 11. Acciones humanas e inicio
-- Para completar la rama pendiente: revisar/restablecer la contraseña de la segunda cuenta en Auth y corregir RLS_TEST_EMAIL/RLS_TEST_PASSWORD en .env.local; confirmar cuando esté listo. Ya se creó la cuenta, no hace falta crear otra ni autorizarla.
+- La rama de segunda cuenta ya pasó. Puede eliminarse esa cuenta temporal de Auth y retirarse RLS_TEST_EMAIL/RLS_TEST_PASSWORD; conservar la cuenta DEMO autorizada.
 - Para confirmar las 46 comprobaciones de catálogo: ejecutar supabase/checks/001_verify_labtrace.sql actualizado en SQL Editor y comprobar total=46, correctas=46, todas_correctas=true.
 - GitHub/Vercel necesitan autorización y autenticación posteriores; no se publicará ni contratará nada.
-- SEED_EMAIL/SEED_PASSWORD pueden retirarse para uso normal, pues la app no las utiliza. Para completar la última prueba se necesitarán temporalmente otra vez si se retiran antes. Solo se requieren para seed, verificadores autenticados y test:live. Las variables RLS_TEST_* también son temporales; tras comprobar la rama denegada pueden retirarse y eliminarse la segunda cuenta de Auth. No eliminar la cuenta DEMO autorizada de uso normal.
+- Ya pueden retirarse SEED_EMAIL/SEED_PASSWORD y RLS_TEST_*; la app normal no las utiliza. Solo se reintroducirán temporalmente si se repiten seed/verificadores/test:live.
 
 Iniciar desde C:\dev\universidad\labtrace: npm run dev y abrir http://localhost:3000 con la cuenta DEMO. Para repetir nube: npm run build y npm run test:live, con las variables temporales configuradas y puertos 3102–3104 libres. No volver a ejecutar seed sobre cambios DEMO que se deseen conservar.
 
 Se verificaron además dashboard (2 laboratorios/40 equipos/4 incidencias activas/2 resueltas) y el levantamiento de reporte desde el propio explorador mediante formulario. Evidencias: nube-dashboard.png y nube-reporte-incidencia.png. Los UUID/ObjectId se normalizan a minúsculas; las pruebas reales incluyeron referencia en mayúsculas y borrado protegido con UUID en mayúsculas, cerrando una posible divergencia entre UUID PostgreSQL y referencias string en MongoDB.
+
+## Cierre de la cuarta prueba de integración
+Se repitió SOLO:
+```powershell
+npm.cmd run test:live -- --grep "RLS con cuenta autenticada"
+```
+
+Resultado real: **1 prueba ejecutada, 1 pasada**, sin omitidos, en 10.1 s (escenario 4.1 s). Se usaron las variables corregidas directamente desde .env.local y no se mostraron sus valores. Los otros tres escenarios de nube ya estaban verificados en la etapa anterior; no se repitieron, ni tampoco unitarias, compilación o navegador aislado en esta sesión de cierre.
+
+La evidencia rls-no-autorizado.json confirma sesión válida sin autorización, RPC false, lecturas filtradas, inserción rechazada, actualización/eliminación sin efecto y API denegada. El finally de la prueba verificó además que sus dos posibles identificadores temporales no permanecieran en laboratorios.
+
+La integración real queda cerrada en sus cuatro escenarios funcionales y de seguridad. La confirmación administrativa del resumen estructural 46/46/true y la autorización de publicación/despliegue siguen pendientes. No se eliminaron cuentas ni se rotaron contraseñas durante esta sesión: se documentó el procedimiento para hacerlo antes de un despliegue autorizado.
+
+La segunda cuenta puede eliminarse ahora; conservar la cuenta DEMO autorizada. Se pueden retirar SEED_EMAIL/SEED_PASSWORD y RLS_TEST_EMAIL/RLS_TEST_PASSWORD de .env.local. Las cuatro variables de conexión normales deben permanecer. El detalle de rotación y del resumen SQL está al final de BASES_DE_DATOS.md.

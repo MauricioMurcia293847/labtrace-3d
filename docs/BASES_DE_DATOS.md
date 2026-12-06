@@ -101,7 +101,7 @@ verify:cloud abre conexiones nuevas, cuenta documentos, revisa UUID/orígenes y 
 
 ## Pruebas autenticadas y variables temporales
 - SEED_EMAIL / SEED_PASSWORD: cuenta DEMO autorizada para carga y pruebas.
-- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada que NO esté en cuentas_autorizadas, para probar la rama denegada con JWT válido. Cuenta creada; login de prueba rechazado con invalid_credentials, pendiente corrección local.
+- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada que NO esté en cuentas_autorizadas, para probar la rama denegada con JWT válido. Cuenta corregida; sesión válida y denegación de RLS verificadas.
 - No usar service_role, contraseñas PostgreSQL ni claves administrativas para el flujo normal.
 
 ```powershell
@@ -111,7 +111,7 @@ npm.cmd run test:live
 
 Las pruebas crean registros TEST temporales, verifican CRUD e integración y los eliminan por sus identificadores. Se mantienen los fixtures DEMO. Traces, videos y almacenamiento de sesión están desactivados.
 
-Se verificaron acceso autorizado, rechazo anónimo, bloqueo de acceso directo a cuentas_autorizadas, API sin sesión y cierre de sesión. La segunda cuenta no autorizada es una comprobación distinta: ya se proporcionaron sus variables, pero el login devolvió invalid_credentials antes de poder evaluar RLS. Corregirlas directamente en .env.local tras revisar/restablecer la contraseña en Auth; no autorizar esa cuenta ni enviarla al chat.
+Se verificaron acceso autorizado, rechazo anónimo, bloqueo de acceso directo a cuentas_autorizadas, API sin sesión y cierre de sesión. La segunda cuenta confirmó sesión válida y RPC false; RLS filtró lecturas y rechazó escrituras, y la API denegó su acceso. El fallo inicial invalid_credentials quedó resuelto sin autorizar la cuenta.
 
 Retirar SEED_EMAIL/SEED_PASSWORD y RLS_TEST_* al terminar las pruebas. No se necesitan para usar la aplicación normalmente. No enviar sus valores por chat ni capturarlos.
 
@@ -123,3 +123,34 @@ Referencias de configuración: [Data API y grants](https://supabase.com/docs/gui
 GitHub y Vercel siguen pendientes de autorización. No se ha aplicado una excepción amplia de red ni contratado servicios.
 
 Las entradas y rutas UUID/ObjectId se normalizan a minúsculas para que la comparación string de MongoDB coincida con UUID de PostgreSQL. La prueba real verificó que una referencia o un ID de borrado en mayúsculas conserve la integración y la restricción por incidencias.
+
+## Cierre de seguridad: retiro y rotación antes del despliegue
+La cuarta prueba ya pasó con una cuenta autenticada sin autorización. Ahora se puede eliminar esa segunda cuenta desde Authentication > Users del proyecto LabTrace y retirar del archivo local:
+- SEED_EMAIL
+- SEED_PASSWORD
+- RLS_TEST_EMAIL
+- RLS_TEST_PASSWORD
+- MONGODB_INIT_URI, si se hubiera añadido (no se necesitó en esta validación).
+
+Conservar las cuatro variables normales de conexión y la cuenta DEMO autorizada. La aplicación no utiliza las credenciales temporales. Las pruebas/seed posteriores requerirán introducirlas otra vez; no deben trasladarse a un futuro entorno de despliegue.
+
+Estas son instrucciones de operaciones futuras: **no se eliminaron cuentas ni se rotaron contraseñas en esta sesión**.
+
+Antes de un despliegue autorizado:
+1. Rotar la contraseña de la cuenta DEMO conservando su User UID y su fila de autorización. Hacerlo desde los controles de Auth disponibles o mediante el cliente oficial con una sesión nueva iniciada con la contraseña actual de ese usuario y auth.updateUser({password:nuevaContraseña}); no incorporar service_role. Guardar el nuevo valor directamente en el gestor local seguro y usarlo para el próximo login.
+2. Cerrar todas las sesiones de esa cuenta mediante el mecanismo de Auth o signOut({scope:'global'}) con su sesión. Los JWT de acceso emitidos pueden seguir vigentes hasta expirar; no prometer revocación instantánea. No hace falta cambiar claves de firma para esta rotación.
+3. En Atlas del proyecto LabTrace, editar la contraseña SCRAM de labtrace_app. Mantener readWrite exclusivamente en labtrace, la restricción al clúster y las IP autorizadas actuales.
+4. Actualizar MONGODB_URI directamente en .env.local con la nueva contraseña correctamente codificada para URI y reiniciar el proceso Next.js para descartar el pool de conexiones anterior.
+5. Comprobar únicamente login con la nueva contraseña y lectura del explorador con ambas fuentes. Si se usan variables de prueba temporalmente para ese control, retirarlas otra vez.
+6. Cuando se autorice el despliegue, introducir las variables normales directamente en la plataforma autorizada y revisar secretos/historial. La clave publicable de Supabase no es una contraseña. Las contraseñas administrativas del proyecto no forman parte de las variables de la app.
+
+Referencias oficiales: [Supabase: cierre de sesiones y vigencia de JWT](https://supabase.com/docs/guides/auth/signout), [Supabase: actualización de usuario](https://supabase.com/docs/reference/javascript/auth-updateuser), [Atlas: usuarios y contraseña SCRAM](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/).
+
+## Resumen estructural de las 46 comprobaciones
+1. Abrir el proyecto académico LabTrace → SQL Editor → New query.
+2. Abrir el archivo local C:\dev\universidad\labtrace\supabase\checks\001_verify_labtrace.sql y ejecutar TODO su contenido como consulta de solo lectura con el rol administrativo del panel.
+3. Revisar en cualquier fila estos tres campos calculados sobre el resultado completo: total_comprobaciones=46, comprobaciones_correctas=46 y todas_correctas=true. El resumen no depende de cuántas filas muestre la página del editor.
+4. Si correctas es menor que total o todas_correctas=false, localizar las filas cumple=false y conservar ese resultado antes de corregir. No deshabilitar RLS para obtener true.
+5. Guardar una captura de esas columnas o exportar el resultado sin credenciales y comunicar el resumen para incorporarlo al informe.
+
+El agente no ha ejecutado esta consulta administrativa remota. Esta confirmación estructural permanece pendiente; no se confunde con las pruebas funcionales reales ya exitosas.

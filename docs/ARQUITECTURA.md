@@ -71,7 +71,7 @@ La aplicación local ya se ejecutó contra Supabase y Atlas reales, con datos si
 
 playwright.live.config.ts usa tres procesos locales: normal (3102), URI MongoDB inalcanzable solo para ese proceso (3103) y transporte Supabase fallido mediante scripts/fault-supabase.mjs (3104). Los dos últimos son fallos controlados de pruebas; no modifican proveedores, IP, TLS ni RLS. Traces/videos/storageState se omiten para no guardar credenciales. Las capturas solo se toman en pantallas autenticadas sin campos de contraseña.
 
-La sesión distingue falta de autenticación (401), falta de autorización (403) y fallos del servicio (503). Los errores de transporte de Auth no se presentan como contraseña incorrecta. La prueba de segunda cuenta authenticated sin autorización depende de variables temporales y está pendiente; el resto de escenarios reales pasó.
+La sesión distingue falta de autenticación (401), falta de autorización (403) y fallos del servicio (503). Los errores de transporte de Auth no se presentan como contraseña incorrecta. La prueba de segunda cuenta authenticated sin autorización pasó con sesión real, lecturas filtradas, escrituras bloqueadas y rechazo de la API; las variables usadas son temporales.
 
 La inicialización MongoDB compara validadores y omite collMod si coinciden. Un cambio que requiera permisos administrativos puede usar MONGODB_INIT_URI separada, exclusiva del script; el cliente de la app no la lee. La creación y repetición actuales funcionaron con readWrite de labtrace.
 
