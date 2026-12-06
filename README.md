@@ -81,3 +81,8 @@ Las referencias entre proveedores se comprueban en el servicio; no son FK ni tra
 Los registros son sintéticos, pero la persistencia es real. Las imágenes de motor-3d-local.png/login-local.png pertenecen a pruebas locales previas y están diferenciadas en el informe.
 
 Repositorio únicamente local. Publicación, GitHub y Vercel requieren autorización posterior. No se ampliaron IP de Atlas ni privilegios del usuario de aplicación, no se contrataron servicios y no se modificaron configuraciones globales.
+
+## Revisión visual y capturas
+La última iteración refina interfaz, dashboard y laboratorio WebGL conservando las bases y operaciones actuales. Los comentarios en español explican la lógica propia para la defensa académica. Validaciones y límites en [VALIDACION.md](docs/VALIDACION.md#última-iteración-interfaz-motor-3d-y-documentación-interna-2026-12-06).
+
+Para capturas reales, con la app ejecutándose en localhost:3000: `node scripts/capture-demo.mjs`. Iniciar sesión únicamente en la ventana local; el recorrido restante es automático y no modifica registros. Para repetir solo cámara y formularios aislados: `node node_modules/playwright/cli.js test --config=playwright.scene.config.ts`. No repetir seed ni pruebas live para generar imágenes.

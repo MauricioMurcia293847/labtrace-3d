@@ -158,26 +158,37 @@ La integración real queda cerrada en sus cuatro escenarios funcionales y de seg
 
 La segunda cuenta puede eliminarse ahora; conservar la cuenta DEMO autorizada. Se pueden retirar SEED_EMAIL/SEED_PASSWORD y RLS_TEST_EMAIL/RLS_TEST_PASSWORD de .env.local. Las cuatro variables de conexión normales deben permanecer. El detalle de rotación y del resumen SQL está al final de BASES_DE_DATOS.md.
 
-## Cierre de seguridad y corrección de login: estado vigente (2026-12-06)
+## Última iteración: interfaz, motor 3D y documentación interna (2026-12-06)
 
-Confirmado por el responsable: SQL 46/46/todas_correctas=true, eliminación de la cuenta RLS temporal y sus cuatro variables, rotación de labtrace_app/actualización de URI y autorización de la nueva IP. La rotación DEMO fue exitosa. El resumen local del 2026-12-06T22:01:18.171Z confirma nueva contraseña, UUID/autorización conservados, rechazo de la anterior, limpieza de sesiones y conteos Supabase 2 laboratorios/40 equipos. No se publican contraseñas ni tokens del resumen.
+La conectividad quedó restablecida antes del refinamiento. El responsable confirmó login DEMO, navegación, explorador real, creación y persistencia de una incidencia, y 40 equipos visibles en Supabase. El resumen local previo confirma rotación DEMO y autorización conservada. La comprobación de solo lectura de esta iteración verificó Supabase Auth HTTPS y Atlas con TLS 1.3, autenticación, ping y conteos de 7 incidencias/3 soluciones. Evidencia: [conexiones-seguridad.json](evidencias/conexiones-seguridad.json). No se ejecutaron seed, migraciones, cambios de contraseña ni CRUD contra los servicios reales.
 
-Se corrigió la inconsistencia del login: el frontend elimina minLength=8 y conserva input password obligatorio; el backend usa loginSchema con contraseña string no vacía, sin límite de creación de contraseña ni trim. Supabase Auth comprueba las credenciales existentes. Se conservan validación de correo/tipos/campos, límite global del cuerpo HTTP, comprobación de origen, cookies, autenticación, autorización mediante es_autorizado y RLS. No se cambiaron contraseñas, usuarios ni políticas de seguridad durante esta corrección.
+Se unificaron tipografía, espaciado, contraste, iconos SVG y componentes de estado. El dashboard calcula indicadores, distribución de equipos, categorías, prioridades activas y actividad reciente exclusivamente desde las lecturas autorizadas. Los formularios conservan las operaciones existentes con nombres claros, dos columnas cuando hay espacio, mensajes y diálogo nativo con foco confinado, Escape y retorno de foco. Incidencias muestran prioridad/estado y diagnóstico/resolución; conocimiento presenta etiquetas, síntomas y pasos numerados. El expediente incorpora línea temporal. El login sigue aceptando contraseñas existentes no vacías y delega su comprobación a Supabase, sin política local de longitud.
 
-| Verificación específica | Resultado |
+El motor conserva React Three Fiber y la generación desde coordenadas/rotación SQL. Incluye monitores, bases, teclado, ratón, gabinete, mesas y sillas con geometrías sencillas; aula abierta con ventanas, puerta, pizarrón y detalle vegetal cuando hay espacio. Materiales mates, sombras de una luz direccional, DPR limitado a 1.5 y renderizado bajo demanda evitan renderizar continuamente una escena inmóvil. Etiquetas bajo demanda, anillo de selección y transición discreta mejoran legibilidad. La cámara se adapta al aula; hay zoom, giro, desplazamiento con ratón o teclado y restablecimiento sin recargar geometrías. La lista conserva consulta y selección sin WebGL. No se certificaron FPS ni rendimiento en hardware modesto.
+
+La revisión interna abarcó páginas/componentes, endpoints, autenticación/autorización, cookies, conexiones, validación y normalización UUID, servicios CRUD, restricciones entre proveedores, cálculo visual, geometría/cámara, scripts de configuración y verificación, validadores/índices MongoDB, SQL/RLS y pruebas. Se agregaron comentarios concretos en español y formato legible al código propio; no se editaron bibliotecas ni archivos generados. Las modificaciones SQL son comentarios y no se aplicaron al proyecto remoto.
+
+| Comprobación relevante | Resultado |
 |---|---|
-| Validación login y errores Auth | 5/5 pruebas pasan: longitudes existentes incluida seis, preservación exacta de espacios, entradas inválidas y clasificación de errores |
-| Diagnóstico de autenticación Atlas | 1 prueba específica pasa; distingue código 8000 de alerta TLS |
-| Lint de archivos afectados | Pasa |
-| Compilación actualizada | npm run build pasa, incluida comprobación TypeScript |
-| Formulario real en Edge headless | Envía seis caracteres sintéticos sin alterarlos; respuesta UI simulada para evitar credenciales reales |
-| Aplicación de demostración | localhost:3000/login responde 200 con el campo password actualizado, sin minlength; se conservó el proceso LabTrace existente |
-| API real y Supabase | Una credencial sintética incorrecta de seis caracteres llega a Auth y devuelve 401; contraseña vacía devuelve 400; API privada anónima devuelve 401 |
-| Supabase real | Auth HTTPS 200; login DEMO y conteos 2/40 respaldados por el resumen previo de rotación, sin repetir ese login |
-| Atlas real | DNS/TCP y TLS 1.3 con certificados válidos en los tres nodos; código 8000 de autenticación rechazada, también con authSource=admin explícito; ping/conteos pendientes |
+| Pruebas unitarias | 63/63 pasan; cubren estados, referencias, normalización, validación y seguridad de scripts |
+| ESLint | Pasa sin errores ni advertencias al cierre |
+| TypeScript | Pasa |
+| Compilación de producción | Pasa con la configuración local real |
+| Navegador: acceso, móvil, errores y seguridad | 10 escenarios de smoke pasan con servicios desactivados |
+| WebGL, selección y cámara | 2 escenarios pasan: contexto/render, clic geométrico, selector, giro/zoom, botón de acercar, desplazamiento por teclado, reset y alternativa sin WebGL |
+| Componentes de gestión | 3 escenarios pasan: prioridad/filtro/edición, procedimientos multilínea normalizados, diálogo modal/Escape/retorno de foco; solicitudes interceptadas sin persistencia |
 
-Evidencia: [login-validacion.json](evidencias/login-validacion.json) y [conexiones-seguridad.json](evidencias/conexiones-seguridad.json). La primera comprobación del navegador necesitó corregir selectores del propio ensayo para evitar codificación de terminal y el anuncio accesible adicional de Next.js; la ejecución final pasó. No hubo cambios de producto derivados de esos selectores.
+Los 15 escenarios de navegador se verificaron en ejecuciones separadas. La primera pasada tuvo 11/12 correctos: un estilo antiguo del fixture cubría el botón de zoom; se retiró ese estilo. Los nuevos ensayos de formularios requirieron usar nombres accesibles de textbox/combobox. La repetición específica final pasó 5/5. Reportes locales en test-results/browser-results.json y scene-results.json, excluidos de Git; el primero conserva el fallo inicial y el segundo la ejecución específica final exitosa. No se repitió la suite CRUD/RLS de nube para obtener capturas ni se crearon registros temporales en las bases.
 
-No se repitieron la suite completa, CRUD, RLS ni pruebas 3D previamente aprobadas. Se compiló una vez porque cambiaron frontend/backend. La demostración integral sigue limitada por las credenciales de conexión Atlas: debe sincronizarse MONGODB_URI con la contraseña vigente de labtrace_app, sin volver a rotarla. No se deshabilitaron TLS, confirmaciones o RLS. Los conteos MongoDB históricos 6/3 no se presentan como lecturas actuales.
+Capturas generadas y revisadas: [login real](evidencias/mejora-login.png) y [motor con selección en fixture local](evidencias/mejora-motor-fixture-local.png). La segunda imagen contiene datos sintéticos explícitamente identificados y solo acredita el motor, no una conexión a la nube. Las capturas privadas del dashboard, explorador con datos reales, equipo seleccionado, incidencias y conocimiento requieren un único login humano: el acceso automatizado al navegador autenticado no está disponible en esta sesión.
 
-Los comandos de conexión, arranque y preparación de publicación permanecen en [BASES_DE_DATOS.md](BASES_DE_DATOS.md#demostración-y-preparación-de-publicación). No se creó remoto ni se publicaron recursos en GitHub/Vercel. No hubo cargos, cambios de ACL o configuraciones globales.
+Para completar esas evidencias con la app en localhost:3000:
+
+```powershell
+Set-Location -LiteralPath 'C:\dev\universidad\labtrace'
+node .\scripts\capture-demo.mjs
+```
+
+Iniciar sesión únicamente en la ventana Edge que abre el script. Después el recorrido es automático, de solo lectura y bloquea mutaciones de registros; guarda las seis capturas reales mejora-*.png y mejora-interfaz.json con conteos y procedencia. No guarda credenciales, cookies, tokens, trazas ni storageState. No se presentan como generadas las cinco capturas privadas pendientes. El proceso cierra su contexto al terminar; no modifica registros. Las capturas que se generen después deberán incorporarse a un commit local revisado.
+
+Se conserva la preparación local para GitHub/Vercel (.gitignore/.vercelignore, Node 24 y build probado). No hubo remoto, push, proyecto externo, despliegue, compra ni cambio de configuración global. La publicación sigue pendiente de autorización; el acceso de salida restringido de Vercel a Atlas debe resolverse sin abrir acceso universal ni contratar opciones de pago dentro de esta fase.
