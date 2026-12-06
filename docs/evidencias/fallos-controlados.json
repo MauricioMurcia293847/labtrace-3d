@@ -1,0 +1,7 @@
+{
+  "fecha": "2026-12-06T05:12:18.410Z",
+  "atlas": "URI inválida solo en servidor local de prueba: 503, sin escena y sin borrado",
+  "supabase": "Fallo de transporte inyectado solo en servidor local de prueba: 503 y sin escena",
+  "infraestructura_modificada": false,
+  "tls_y_rls_preservados": true
+}

@@ -1,140 +1,145 @@
 # Validación e informe consolidado
-UNIA-001 — LabTrace 3D · 5 de diciembre de 2026 · America/Ojinaga. Versión objetivo 1.0.0. Responsable académico: Mauricio Antonio Murcia Aquino, UTCJ, ITDMN11.
+UNIA-001 — LabTrace 3D · 5 de diciembre de 2026, America/Ojinaga · Versión objetivo 1.0.0.
+Responsable académico: Mauricio Antonio Murcia Aquino · UTCJ · ITDMN11 · Base de Datos en la Nube.
 
 ## 1. Estado general
-Implementación local conservada, corregida, instalada y compilada. Verificaciones locales completadas. **La entrega académica completa sigue pendiente de servicios reales y posterior despliegue.**
+**Aplicación local conectada y probada contra Supabase y MongoDB Atlas reales.** Los datos son sintéticos DEMO persistidos en nube; no corresponden a incidencias reales de UTCJ. No hay despliegue público ni repositorio remoto.
 
-El sandbox sigue rechazando escrituras. La prueba puntual autorizada de creación, modificación y eliminación fue exitosa fuera de la ejecución restringida. La diferencia entre usuarios de ejecución también provocó el mensaje Git dubious ownership; se resolvió con safe.directory específico por comando y autorización, sin alterar ACL ni configuración global. npm pudo acceder al registro con autorización. No se desactivó el sandbox.
+Se conservaron la arquitectura y el código existentes. No se deshabilitaron RLS/TLS, no se modificaron ACL ni configuración global y no se ampliaron permisos ni acceso de red de Atlas.
 
-## 2. Funcionalidades implementadas
-- Autenticación por correo/contraseña con Supabase Auth, cookies y lista de cuentas autorizadas.
-- Páginas administrativas y API con verificación de sesión/autorización.
-- CRUD de laboratorios, equipos, incidencias y soluciones; validaciones y mensajes en español.
-- Diagnóstico, resolución, historial con responsable verificado, creación de solución desde incidencia resuelta.
-- Expediente integrado, restricciones de eliminación y comprobación de referencias.
-- Consulta agrupada de incidencias por UUID, cálculo de estados y error explícito cuando falta información.
-- Dashboard por estados/categorías, actividad por actualización, búsquedas y filtros.
-- Motor real Three/R3F/Drei: piso, paredes, mobiliario, estaciones, rótulos, raycasting, cámara, selección y alternativa convencional.
-- SQL reproducible con FK/RLS, validadores/índices MongoDB, seed idempotente y script de comprobación real posterior.
+## 2. Conexiones y persistencia
+| Fuente | Verificación ejecutada | Conteo final real |
+|---|---|---:|
+| Supabase / laboratorios | Sesión real, lectura y CRUD | 2 |
+| Supabase / equipos | Sesión real, lectura y CRUD | 40 |
+| Supabase / cuentas_autorizadas | RPC devuelve true; acceso directo protegido | Sin enumeración de usuarios |
+| Atlas / incidencias | TLS, autenticación, validación e índices; CRUD | 6 |
+| Atlas / soluciones | TLS, autenticación, validación e índices; CRUD | 3 |
 
-Los flujos con bases reales están implementados en código pero no verificados todavía. No se usaron conexiones simuladas como evidencia de nube.
+Los conteos finales se recuperaron con clientes nuevos después de limpiar los registros temporales. Cero equipos huérfanos en incidencias y cero soluciones con origen inexistente. Hay 4 índices por colección, incluido _id. Ambas colecciones tienen validación strict/error y rechazaron documentos inválidos con código 121.
 
-## 3. Arquitectura y versiones
-Monolito modular Next.js con App Router y API Node.js. Presentación, motor, dominio, validación, servicios, datos y autenticación separados.
+La carga se ejecutó dos veces: se mantuvieron 2/40/6/3. La inicialización también se repitió con éxito con la cuenta de aplicación limitada a labtrace. No se necesitó una cuenta administrativa.
 
-Node 24.12.0; npm 11.6.2; Git 2.52.0.windows.1.
-Resolución instalada: Next 16.5.0; React 19.3.1; Fiber 9.8.2; Drei 10.7.9; Three 0.182.0; Supabase JS 2.120.0; SSR 0.12.7; MongoDB 7.10.0; Zod 4.6.7; TypeScript 5.9.3; Tailwind 4.3.5; Playwright 1.65.2. Resolución completa en package-lock.json. Instalación y compilación compatibles en el entorno probado.
+Evidencias de lectura real: [persistencia-nube.json](evidencias/persistencia-nube.json), [seguridad-nube.json](evidencias/seguridad-nube.json), [supabase-conectividad.json](evidencias/supabase-conectividad.json).
 
-## 4. Archivos principales
-- src/app y src/app/api: navegación, módulos, expediente y endpoints.
-- src/components: formularios, explorador y navegación.
-- src/engine/scene.tsx: motor geométrico y controles.
-- src/services/records.ts: operaciones, referencias y consultas integradas.
-- src/data, src/auth, src/proxy.ts: conexiones, autorización y renovación de sesión.
-- src/domain y src/validation: reglas, normalización y esquemas.
-- supabase/migrations/001_labtrace.sql.
-- scripts/mongo-init.mjs, mongo-schema.mjs, seed.mjs, verify-cloud.mjs y audit-secrets.mjs.
-- tests/*.test.mjs, tests/browser, tests/scene-app y playwright.config.ts.
-- README, docs/ARQUITECTURA.md y docs/BASES_DE_DATOS.md.
+## 3. CRUD y restricciones
+Se creó un laboratorio temporal y una estación sintética, se consultaron y editaron. Se crearon dos incidencias, se actualizaron diagnóstico/estado/resolución, y se creó una solución desde el formulario prellenado de una incidencia resuelta. Se consultó y editó esa solución. Finalmente se eliminaron los registros y se comprobó GET 404 en las cuatro entidades.
 
-## 5. Resultados verificables
-| Comprobación ejecutada | Resultado |
+Resultados:
+- Código duplicado de equipo: 409.
+- Equipo con laboratorio inexistente: 400.
+- Incidencia con equipo inexistente: 400.
+- Solución con incidencia inexistente: 400.
+- Borrar laboratorio con equipos: 409 (FK PostgreSQL).
+- Borrar equipo con incidencias: 409.
+- Borrar incidencia con solución vinculada: 409.
+- Borrados permitidos: 200 y consulta posterior 404.
+
+La limpieza se limita a los identificadores temporales creados por la prueba. No se borraron colecciones ni datos ajenos. Los registros DEMO base permanecen con sus conteos esperados.
+
+Evidencia: [crud-integracion-nube.json](evidencias/crud-integracion-nube.json).
+
+## 4. Autenticación y RLS
+Verificado:
+- Login real por API y cookies, navegación a páginas privadas y recarga.
+- Cuenta DEMO autorizada: es_autorizado=true y acceso a sus tablas.
+- API sin sesión: 401 en lectura y creación.
+- Cierre de sesión: API vuelve a rechazar lectura con 401.
+- Anon no puede SELECT/INSERT en laboratorios: 42501.
+- Cuenta autenticada no puede consultar ni insertar directamente en cuentas_autorizadas: 42501.
+- Registro público deshabilitado y Email habilitado, consultados realmente en Auth.
+- Las variables permanecen en .env.local, ignorado y no versionado; no se mostraron sus valores.
+
+**Bloqueado antes de evaluar RLS:** el responsable creó una segunda cuenta y proporcionó RLS_TEST_EMAIL/RLS_TEST_PASSWORD. El intento real de login devolvió HTTP 400 / invalid_credentials. Se verificó que ambas variables existen, que el correo difiere de DEMO y que no se detectó un comentario # sin comillas en esa contraseña. Se solicitó corregir las credenciales en Auth/.env.local y se excluyó esa prueba de nuevas ejecuciones hasta confirmación. No es evidencia de fallo de RLS: no se obtuvo una sesión válida. El escenario está implementado. El rechazo anónimo no sustituye esa rama de RLS para authenticated. Tampoco se ha probado una renovación de cookie tras vencimiento prolongado.
+
+El responsable ejecutó el chequeo SQL de políticas/permisos y reportó 46 filas con las visibles en true. El agente no ejecutó ese catálogo mediante credenciales administrativas. El script actualizado incluye total_comprobaciones, comprobaciones_correctas y todas_correctas para que el primer resultado permita confirmar las 46 sin depender de paginación.
+
+## 5. Integración y explorador
+Se verificó el vínculo UUID entre equipos PostgreSQL e incidencias MongoDB. El laboratorio DEMO 1 devuelve 20 estaciones; su distribución visual real es:
+- 16 operativas.
+- 2 con incidencias activas.
+- 1 en mantenimiento.
+- 1 fuera de servicio.
+
+La consulta se agrupa por los UUID del laboratorio; no hace una consulta por equipo. El expediente recupera las tres incidencias del equipo DEMO seleccionado y las soluciones pertinentes.
+
+En el ciclo temporal:
+1. Operativo sin incidencias → verde.
+2. Dos incidencias activas → rojo.
+3. Resolver una → permanece rojo, una activa.
+4. Resolver ambas → verde.
+5. Administración en mantenimiento, sin activas → amarillo.
+6. Reabrir una → rojo.
+7. Administración fuera de servicio, con activa → gris.
+8. Resolver esa incidencia → permanece gris.
+
+Se probó renderizado WebGL del laboratorio real con 20 estaciones, selección mediante el selector, panel contextual, listado alternativo y recuperación después de recargar. El clic geométrico y los controles de cámara también se verifican con el mismo motor en la prueba local aislada. No se midieron FPS ni se certificó hardware de baja capacidad.
+
+![Explorador con registros reales](evidencias/nube-explorador-3d.png)
+
+Figura 1. Interfaz local conectada a Supabase y Atlas. Datos DEMO sintéticos realmente persistidos.
+
+![Expediente del ciclo](evidencias/nube-expediente-ciclo.png)
+
+Figura 2. Historial, resolución y solución del ciclo temporal, capturados antes de limpiar esos registros.
+
+## 6. Errores de conexión
+Se probaron fallos controlados en servidores locales separados, sin modificar las plataformas:
+- Atlas: URI deliberadamente inalcanzable solo para el servidor de prueba. Integración y borrado devuelven 503; el equipo permanece en la base sana. La interfaz muestra estado desconocido/error y no dibuja una escena verde.
+- Supabase: fallo de transporte inyectado solo en proceso de prueba. Sesión y login devuelven 503; la interfaz muestra conexión pendiente.
+
+Estos casos verifican manejo de fallos, no documentan una caída real de los proveedores. TLS, RLS, credenciales e IP autorizada no se alteraron.
+
+Evidencia: [fallos-controlados.json](evidencias/fallos-controlados.json), capturas nube-error-atlas-controlado.png y nube-error-supabase-controlado.png.
+
+## 7. Pruebas ejecutadas
+| Comando | Resultado final ejecutado |
 |---|---|
-| Prueba autorizada de archivo temporal | Creación, modificación y eliminación: OK |
-| npm install con red autorizada | Instalación completada y lock generado |
-| Auditoría npm durante instalación | 0 vulnerabilidades notificadas en ese momento |
-| npm ci --offline --cache .npm-cache --no-audit | Instalación reproducida desde lock, exit 0 |
-| npm test | 31 pruebas, 31 pasan |
-| npm run typecheck | exit 0 |
-| npm run lint | exit 0, sin errores ni advertencias en la ejecución final |
-| npm run build | exit 0, compilación y generación de rutas completadas |
-| npm run test:browser | 12 pruebas, 12 pasan, Microsoft Edge headless |
-| npm run audit:secrets | Sin patrones sensibles detectados en archivos actuales e historial revisado |
-| Commit local inicial | 810b655, escritura Git verificada |
-| db:mongo / seed / verify:cloud con nube | NO ejecutados: faltan proyectos y configuración |
+| npm test | 37 pruebas, 37 pasan |
+| npm run typecheck | Pasa |
+| npm run lint | Pasa |
+| npm run test:browser | 12 pasan, sin servicios reales, incluido motor aislado |
+| npm run build | Pasa, configuración real, rutas de producción generadas |
+| npm run test:live | 3 escenarios pasan; cuarta prueba bloqueada antes de evaluar RLS por invalid_credentials |
+| npm run verify:supabase | Sesión/autorización reales y conteos 2/40 |
+| npm run verify:cloud -- --save | Conteos 2/40/6/3, cero huérfanos y validadores presentes |
+| npm run db:mongo | Primera inicialización y repetición exitosas |
+| npm run check:supabase -- --save | HTTPS, clave publicable, exclusión Git y registro público cerrado |
+| npm run audit:secrets | Pasa; sin patrones sensibles detectados en archivos e historial revisados |
 
-Las 31 pruebas cubren precedencia, varias incidencias por equipo, transiciones, distribución espacial, restricciones, referencias, origen de solicitudes, normalización y validación Zod. Las reglas de restricciones están conectadas al servicio; estas pruebas siguen siendo unitarias, no prueban una eliminación real.
+Las pruebas live desactivan trace/video y no guardan storageState. La autenticación se realiza por API para evitar contraseñas en capturas. Los resultados regenerables están en test-results/live-results.json y browser-results.json, excluidos de Git.
 
-Las 12 pruebas de navegador cubren login en español, validación HTML, error de conexión, ausencia de administración sin servicios, tamaño móvil, API que falla cerrada, rechazo de origen ajeno, entradas inválidas, errores controlados, cabeceras, JSON roto, límite de cuerpo y motor 3D. La prueba 3D verifica WebGL, clic geométrico mediante proyección de cámara, selección por teclado, giro/zoom y reinicio. La prueba sin WebGL provoca deliberadamente el error del renderer y comprueba el mensaje alternativo.
+Las primeras ejecuciones permitieron corregir una consulta de metadata rechazada por Atlas (listCollections con filtro $in, código 8000) y un selector de pruebas de textarea. El estado final exitoso no oculta esos fallos iniciales. La comprobación de Atlas se cambió a listar dentro de labtrace y filtrar nombres localmente.
 
-Las pruebas HTTP sin servicios no prueban respuestas 401/403 con una sesión real ni RLS. Esas comprobaciones quedan pendientes.
+## 8. Arquitectura, versiones y archivos
+Monolito modular Next.js App Router. Node 24.12.0, npm 11.6.2, Git 2.52.0.windows.1. Next 16.5.0, React 19.3.1, Fiber 9.8.2, Drei 10.7.9, Three 0.182.0, Supabase JS 2.120.0/SSR 0.12.7, MongoDB 7.10.0, Zod 4.6.7, TypeScript 5.9.3, Tailwind 4.3.5 y Playwright 1.65.2. Resolución en package-lock.json.
 
-### Evidencias locales reales
-![Login local](evidencias/login-local.png)
+Cambios de esta etapa: tests/live/cloud.spec.ts, playwright.live.config.ts, scripts/fault-supabase.mjs, src/domain/auth-errors.mjs, clasificación de errores de sesión/login, inicialización MongoDB idempotente, verificación de nube y scripts SQL de comprobación/autorización.
 
-Figura 1. Login real renderizado por la aplicación compilada, sin credenciales ni sesión.
+## 9. Matriz académica
+| Criterio | Estado y evidencia |
+|---|---|
+| Aplicación gráfica y organización modular | Implementado y compilado; páginas privadas reales y 3D verificados |
+| Dos tablas Supabase, estructura y relación | Datos/CRUD/FK/unicidad verificados; catálogo de 46 requiere confirmación global del responsable |
+| Dos colecciones MongoDB | Creación, validación, índices, CRUD y recuperación reales verificados |
+| Persistencia en ambas nubes | Verificada con datos DEMO y clientes nuevos |
+| Integración en una aplicación | UUID, expediente, estados y ciclo completo verificados |
+| Autenticación y seguridad | Autorizado/anon/API verificados; rama de segunda cuenta bloqueada por autenticación de prueba |
+| Buenas prácticas y pruebas | Tipos/lint/build/unitarias/navegador/locales y nube ejecutadas |
+| Evidencias y fundamentos técnicos | Capturas y JSON reales, fuentes diferenciadas |
+| GitHub y despliegue | No autorizados; pendientes, sin URL pública |
 
-![Motor 3D aislado](evidencias/motor-3d-local.png)
+## 10. Git y limitaciones
+Se mantienen commits locales y no hay remoto. Consultar git log para el commit de esta etapa. No se modificaron identidades/configuraciones globales; la confianza Git se limita a este repositorio por comando.
 
-Figura 2. Motor original en una aplicación aislada de pruebas, dos estaciones sintéticas y selección verificada. No demuestra conexión o persistencia en nube. La interfaz de pruebas no es una ruta de producción.
+No hay atomicidad distribuida ni FK entre proveedores. Existe ventana de concurrencia entre comprobar referencias y escribir. Acceso directo autorizado a Supabase puede eludir comprobaciones MongoDB del servicio. Listados/dashboard limitados a 1,000 registros por entidad. No se probó concurrencia intensiva, expiración prolongada de sesión ni hardware modesto. ESLint 9 emitió aviso de fin de soporte, aunque el lint ejecutado funciona.
 
-Resultados detallados regenerables: test-results/browser-results.json y artefactos locales de Playwright, excluidos de Git.
+## 11. Acciones humanas e inicio
+- Para completar la rama pendiente: revisar/restablecer la contraseña de la segunda cuenta en Auth y corregir RLS_TEST_EMAIL/RLS_TEST_PASSWORD en .env.local; confirmar cuando esté listo. Ya se creó la cuenta, no hace falta crear otra ni autorizarla.
+- Para confirmar las 46 comprobaciones de catálogo: ejecutar supabase/checks/001_verify_labtrace.sql actualizado en SQL Editor y comprobar total=46, correctas=46, todas_correctas=true.
+- GitHub/Vercel necesitan autorización y autenticación posteriores; no se publicará ni contratará nada.
+- SEED_EMAIL/SEED_PASSWORD pueden retirarse para uso normal, pues la app no las utiliza. Para completar la última prueba se necesitarán temporalmente otra vez si se retiran antes. Solo se requieren para seed, verificadores autenticados y test:live. Las variables RLS_TEST_* también son temporales; tras comprobar la rama denegada pueden retirarse y eliminarse la segunda cuenta de Auth. No eliminar la cuenta DEMO autorizada de uso normal.
 
-## 6. Matriz académica
-| Requisito | Implementación | Verificado / pendiente |
-|---|---|---|
-| GUI y código modular | Creado | Compilación, login y motor aislado verificados; módulos autenticados pendientes |
-| Mínimo dos tablas y relación 1:N | SQL creado, tabla auxiliar de autorización | Ejecución PostgreSQL y RLS pendientes |
-| Mínimo dos colecciones e índices | Scripts creados | Ejecución Atlas pendiente |
-| CRUD cuatro entidades | API y formularios creados | Validación de entradas verificada; CRUD real pendiente |
-| Persistencia en ambas nubes | Clientes preparados | Bloqueado por proyectos/configuración ausentes |
-| Integración por UUID y estados | Servicio y dominio implementados | Funciones críticas verificadas; integración de nube pendiente |
-| Seguridad | Sesiones, RLS, TLS, variables, origen y límites | Validación/origen/errores verificados; sesión real y políticas pendientes |
-| Escena 3D interactiva | Implementada | Renderizado, selección y cámara verificados con fixtures |
-| Evidencias de nube | No disponibles | Pendientes, no se inventaron capturas |
-| Repositorio y despliegue | Git local con commit | GitHub/Vercel aplazados expresamente |
+Iniciar desde C:\dev\universidad\labtrace: npm run dev y abrir http://localhost:3000 con la cuenta DEMO. Para repetir nube: npm run build y npm run test:live, con las variables temporales configuradas y puertos 3102–3104 libres. No volver a ejecutar seed sobre cambios DEMO que se deseen conservar.
 
-## 7. Supabase y Atlas
-El responsable creó el proyecto independiente Supabase y configuró sus variables en .env.local; se verificó conectividad HTTP real. No se reutilizaron servicios, credenciales o recursos anteriores. Atlas sigue ausente. Las colecciones/tablas aún no se han confirmado en nube. El seed propone 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones; son objetivos de carga, no conteos observados.
-
-La guía detallada está en BASES_DE_DATOS.md. verify:cloud está preparado para recuperar datos reales, revisar conteos, referencias y presencia de validadores sin modificar documentos.
-
-## 8. GitHub y despliegue
-Git local operativo; commit inicial 810b655. Los cambios posteriores de estabilidad/documentación se conservan en commits locales adicionales; consultar git log. Identidad técnica local LabTrace UNIA / labtrace@localhost especificada por comando, sin utilizar credenciales empresariales ni modificar identidades globales.
-
-Por instrucción del responsable, no se configuró remoto ni se publicó en GitHub/Vercel. No hay URL de producción ni pruebas remotas. La cuenta académica y la autorización se proporcionarán después.
-
-## 9. Correcciones cerradas y límites
-Cerrados: cookies seguras también en login, helpers de restricciones integrados, preselección de solución por URL, eliminación de líneas vacías de listas, tipos/lint/compilación, actividad por actualización, afinidad por categoría/etiquetas, eliminación de probe.txt, errores de origen loopback, no-store en errores, lectura de cuerpos acotada y consulta directa por ID.
-
-El problema de rótulos HTML de Drei en modo estricto se corrigió con sprites de textura generada por código. No se desactivó el modo estricto. Se añadió selección accesible por teclado y orientación inicial de cámara.
-
-Pendientes/límites:
-- CRUD real, RLS, sesiones y renovación, y recuperación después de recargar con nube.
-- Pruebas de ambas fuentes reales indisponibles y operaciones concurrentes.
-- Listados/dashboard de hasta 1,000 registros por entidad; sin paginación de servidor.
-- No hay atomicidad entre PostgreSQL y MongoDB: existe una ventana entre comprobar referencias y escribir. Acceso directo autorizado a Supabase puede eludir comprobaciones del servicio.
-- Rendimiento de un laboratorio completo y pruebas en equipos modestos.
-- Etiquetas relacionadas se obtienen de soluciones vinculadas; no hay etiquetas propias en incidencias.
-- ESLint 9 notificó fin de soporte durante instalación; sin vulnerabilidades notificadas por npm entonces. Las pruebas funcionan con la versión fijada.
-
-## 10. Acciones humanas indispensables
-1. Aplicar la migración en el Supabase nuevo ya creado y preparar Atlas nuevo gratuito siguiendo BASES_DE_DATOS.md. Si falta capacidad gratuita, detener esa creación sin contratar ni modificar otros proyectos.
-2. Crear/autorizar la cuenta de demostración e introducir las variables en .env.local directamente. No enviar credenciales por chat.
-3. Cuando se autorice una etapa de publicación: indicar cuenta académica GitHub y autenticar Vercel. Por ahora esa etapa está aplazada.
-4. Autorizar separadamente una excepción de red amplia Atlas SOLO si se demuestra necesaria; no se ha aplicado ninguna.
-
-Los scripts, pruebas y operaciones restantes pueden retomarse autónomamente cuando exista la configuración. No hace falta que el responsable ejecute manualmente comandos que las herramientas puedan ejecutar.
-
-## 11. Inicio y siguiente validación
-Desde el proyecto: npm ci, configurar .env.local, aplicar SQL y validadores, cargar DEMO, ejecutar verify:cloud y npm run dev. Para evaluar el estado local: npm test, npm run typecheck, npm run lint, npm run build y npm run test:browser.
-
-Después de configurar nube: probar crear/consultar/editar/eliminar cada entidad; referencias inválidas; laboratorios con equipos; equipos con incidencias; incidencias con soluciones; dos incidencias activas en un equipo; resolver una y conservar rojo; mantenimiento administrativo tras resolver; salir de sesión y rechazar escritura; cuenta no autorizada; recargar y confirmar recuperación; desconectar cada fuente y comprobar error sin verde falso. Guardar evidencia real de cada operación antes de declarar cumplimiento completo.
-
-## Actualización: Supabase conectado, migración pendiente
-Se creó LabTrace por el responsable (Free/Healthy/us-east-1 declarados por él). Verificado desde este entorno:
-- .env.local presente; variables Supabase coinciden en nombre con .env.example, no vacías y con formato HTTPS/clave publicable. No se mostraron valores.
-- Exclusión de Git confirmada y archivo no versionado. Las variables Atlas/DEMO faltan, de acuerdo con la etapa actual.
-- Auth health HTTP 200; settings HTTP 200, Email habilitado y registro público aún permitido.
-- Tablas en consulta anónima: HTTP 404/PGRST205. No visibles en la API para ese rol; no permite afirmar por sí solo si existen.
-- Evidencia saneada: [supabase-conectividad.json](evidencias/supabase-conectividad.json).
-
-001_labtrace.sql revisada y reforzada: USAGE explícito del esquema para authenticated, revocación de privilegios heredados de PUBLIC/anon/authenticated sobre las tablas, CRUD mínimo, tabla de autorización cerrada, ejecución de RPC acotada, función de trigger no expuesta y notificación de recarga PostgREST. Se preservan RLS, restricciones, índices y políticas.
-
-Preparados supabase/checks/001_verify_labtrace.sql (catálogos/permisos) y 002_authorize_demo.sql (alta autorizada con UUID y correo confirmado). NO aplicados remotamente. SQL Editor es la intervención necesaria, usando la sesión administrativa del panel sin incorporar secretos privilegiados a la aplicación.
-
-Se añadieron check:supabase y verify:supabase. El primero se ejecutó realmente; el segundo espera la cuenta DEMO. No se ha probado login autenticado ni CRUD/persistencia todavía.
-
-Regresión ejecutada tras los cambios: 31 pruebas unitarias, 12 de navegador, lint, tipos y compilación pasan. El navegador usa una compilación independiente .next-browser-tests con variables vacías desde build, por lo que no utiliza el Supabase real ni sustituye la compilación normal. Esto evita que los valores NEXT_PUBLIC integrados al compilar alteren las pruebas sin servicios.
-
-Acciones humanas vigentes: aplicar SQL definitivo y comprobación, desactivar registro público, crear/confirmar y autorizar la cuenta DEMO, introducir sus credenciales temporalmente en .env.local. Instrucciones y rutas exactas en BASES_DE_DATOS.md, sección «Estado verificado de Supabase y aplicación por SQL Editor». MongoDB Atlas, GitHub y Vercel continúan pendientes.
+Se verificaron además dashboard (2 laboratorios/40 equipos/4 incidencias activas/2 resueltas) y el levantamiento de reporte desde el propio explorador mediante formulario. Evidencias: nube-dashboard.png y nube-reporte-incidencia.png. Los UUID/ObjectId se normalizan a minúsculas; las pruebas reales incluyeron referencia en mayúsculas y borrado protegido con UUID en mayúsculas, cerrando una posible divergencia entre UUID PostgreSQL y referencias string en MongoDB.

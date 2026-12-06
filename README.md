@@ -1,92 +1,83 @@
 # LabTrace 3D
 **Visualiza. Identifica. Resuelve.**
 
-UNIA-001 · Versión objetivo 1.0.0 · Proyecto académico de Mauricio Antonio Murcia Aquino, Universidad Tecnológica de Ciudad Juárez, Ingeniería en Tecnologías de la Información e Innovación Digital, ITDMN11. Base de Datos en la Nube · Resultado de Aprendizaje de la Unidad 3 · Entrega: 7 de diciembre de 2026, 23:59 h.
+UNIA-001 · Versión objetivo 1.0.0 · Mauricio Antonio Murcia Aquino · UTCJ · Ingeniería en Tecnologías de la Información e Innovación Digital · ITDMN11 · Base de Datos en la Nube.
+Entrega: 7 de diciembre de 2026, 23:59 h.
 
-Plataforma para representar laboratorios en 3D, administrar computadoras, registrar incidencias y conservar soluciones técnicas. La representación utiliza registros administrativos; no es telemetría ni un gemelo digital completo.
+Representación 3D interactiva de laboratorios, activos, incidencias y soluciones. Utiliza registros administrativos; no es telemetría ni un gemelo digital completo.
 
-## Estado
-Implementación local compilada y probada parcialmente. Pasan 31 pruebas unitarias/de validación y 12 de navegador. El motor real WebGL se probó con datos sintéticos aislados. **Supabase nuevo ya responde por HTTPS; faltan aplicar su SQL y configurar Auth, crear Atlas y verificar CRUD/persistencia, sesiones y RLS reales.** GitHub y Vercel quedan expresamente aplazados por el responsable académico.
+## Estado real
+Aplicación local conectada a **Supabase y MongoDB Atlas reales**, con 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones sintéticas DEMO persistidas. CRUD de las cuatro entidades, ciclo de incidencias, expediente y explorador con 20 estaciones verificados contra nube.
 
-[Informe y matriz de validación](docs/VALIDACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Modelo y configuración de las bases](docs/BASES_DE_DATOS.md).
+37 pruebas unitarias y 12 pruebas locales de navegador pasan. Las pruebas live tienen 3 escenarios exitosos; la prueba de la segunda cuenta sin autorización está preparada pero su login devolvió invalid_credentials y requiere corregir sus variables temporales. GitHub y Vercel no están autorizados; no existe despliegue público.
 
-## Tecnologías y requisitos
-Monolito modular Next.js App Router, React, TypeScript, Tailwind, Three.js, React Three Fiber y Drei. Supabase Auth/SSR y PostgreSQL para administración; driver oficial MongoDB para incidencias y soluciones; Zod para entradas.
+[Informe y matriz de cumplimiento](docs/VALIDACION.md) · [Bases y configuración](docs/BASES_DE_DATOS.md) · [Arquitectura](docs/ARQUITECTURA.md).
 
-Instaladas: Next 16.5.0, React/React DOM 19.3.1, Fiber 9.8.2, Drei 10.7.9, Three 0.182.0, Supabase JS 2.120.0, Supabase SSR 0.12.7, MongoDB 7.10.0, Zod 4.6.7, TypeScript 5.9.3, Tailwind 4.3.5 y Playwright 1.65.2 para pruebas. El archivo package-lock.json conserva la resolución completa.
+## Tecnologías
+Next 16.5.0, React/React DOM 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5, Three 0.182.0, Fiber 9.8.2, Drei 10.7.9, Supabase JS 2.120.0/SSR 0.12.7, MongoDB 7.10.0 y Zod 4.6.7. Playwright 1.65.2 solo para pruebas. Versiones completas en package-lock.json.
 
-Entorno verificado: Windows, Node 24.12.0, npm 11.6.2 y Git 2.52.0.windows.1. package.json requiere Node 24.x.
+Entorno probado: Windows, Node 24.12.0, npm 11.6.2 y Git 2.52.0.windows.1. Se requiere Node 24.x.
 
-## Instalación e inicio
-Desde PowerShell en C:\dev\universidad\labtrace:
-
+## Instalación y ejecución
+Desde C:\dev\universidad\labtrace:
 ```powershell
 npm.cmd ci --cache .npm-cache
 if (-not (Test-Path -LiteralPath '.env.local')) { Copy-Item .env.example .env.local }
 npm.cmd run dev
 ```
 
-Copia el archivo de ejemplo solamente si .env.local aún no existe; no sobrescribas configuraciones previas. Completa sus valores directamente en el editor. Sin configuración válida, la app muestra un error explícito y no expone los módulos privados.
+Configurar variables directamente en .env.local, sin pegarlas en chat ni Git. Abrir http://localhost:3000 e iniciar sesión con la cuenta DEMO autorizada. El archivo local existente no debe sobrescribirse.
 
-Abrir http://localhost:3000. El acceso completo requiere una cuenta de demostración autorizada en el proyecto NUEVO de Supabase.
-
-Variables:
-- NEXT_PUBLIC_SUPABASE_URL: URL HTTPS del proyecto académico nuevo.
-- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave publicable del mismo proyecto.
-- MONGODB_URI: URI SRV/TLS de un usuario limitado a labtrace.
+Variables normales:
+- NEXT_PUBLIC_SUPABASE_URL: URL HTTPS del proyecto independiente.
+- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave publicable; nunca service_role.
+- MONGODB_URI: URI SRV/TLS de cuenta readWrite limitada a labtrace.
 - MONGODB_DB: labtrace.
-- SEED_EMAIL / SEED_PASSWORD: cuenta autorizada, solo para carga y verificación local; no se necesitan en el servidor web ni en un futuro despliegue.
 
-No uses service_role, credenciales anteriores o recursos empresariales. .env.local está excluido de Git. No envíes secretos por chat.
+Variables temporales de pruebas:
+- SEED_EMAIL / SEED_PASSWORD: cuenta DEMO autorizada.
+- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada, SIN cuentas_autorizadas; opcionales hasta completar esa prueba.
+- MONGODB_INIT_URI: opcional, solo si una migración futura requiere privilegios de inicialización separados. La aplicación no la utiliza.
 
-## Inicializar las bases
-Sigue la [guía de configuración independiente](docs/BASES_DE_DATOS.md#configuración-de-los-proyectos-nuevos). Después de crear los proyectos, aplicar SQL y autorizar la cuenta:
+Retirar las variables temporales tras las pruebas. La app normal solo usa las cuatro variables de conexión. .env.local está ignorado y no versionado.
+
+## Bases y demostración
+Supabase almacena laboratorios/equipos y autorización; Atlas almacena incidencias/soluciones. El UUID del equipo enlaza ambas. [Guía de configuración y seguridad](docs/BASES_DE_DATOS.md).
 
 ```powershell
 npm.cmd run db:mongo
 npm.cmd run seed
-npm.cmd run verify:cloud
+npm.cmd run verify:supabase
+npm.cmd run verify:cloud -- --save
 ```
 
-db:mongo aplica validadores e índices. Si la cuenta de inicialización tiene privilegios adicionales, cambia después a la cuenta de ejecución limitada. seed carga 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones DEMO. verify:cloud consulta los servicios reales, cuenta registros y comprueba referencias y validadores sin modificar datos. Estos tres comandos están preparados pero **no se han ejecutado con servicios reales**.
+La inicialización crea validadores/índices y evita collMod cuando el esquema ya coincide. Se ejecutó y repitió con readWrite, sin ampliar permisos. Un cambio futuro de validador puede requerir una credencial de inicialización separada.
 
-El seed usa IDs fijos: restablece los datos administrativos DEMO y conserva documentos MongoDB ya cargados. No ejecutarlo sobre datos reales. Retira SEED_EMAIL y SEED_PASSWORD cuando termines la verificación.
+El seed usa IDs fijos y upserts: restablece laboratorios/equipos DEMO y conserva los documentos MongoDB existentes. Se ejecutó dos veces y conservó los conteos 2/40/6/3. No usarlo para datos reales ni para preservar modificaciones DEMO deliberadas.
 
-## Comprobaciones
+## Pruebas
 ```powershell
 npm.cmd test
 npm.cmd run typecheck
 npm.cmd run lint
-npm.cmd run build
 npm.cmd run test:browser
+npm.cmd run build
+npm.cmd run test:live
 npm.cmd run audit:secrets
 ```
 
-Las pruebas de navegador requieren Microsoft Edge instalado. Compilan y ejecutan la app en .next-browser-tests, con variables de servicios vacías desde la compilación, en 127.0.0.1:3100, y una aplicación de prueba aislada en 3101 que importa el motor original. Los datos sintéticos y el acceso sin autenticación de esa aplicación pertenecen SOLO a tests/scene-app; esa ruta no existe en la app de producción. No utilizan perfiles personales de navegador. Deben estar libres ambos puertos.
+test:browser compila sin servicios en .next-browser-tests y usa puertos 3100/3101. test:live necesita la compilación normal, ambas bases y las variables temporales; utiliza 3102–3104. Requieren Microsoft Edge instalado.
 
-El informe JSON se genera en test-results/browser-results.json. Las dos capturas seleccionadas están en docs/evidencias. La prueba que desactiva WebGL genera deliberadamente un mensaje de error del renderer; su resultado esperado es mostrar la alternativa.
+Las pruebas live crean registros TEST sintéticos, prueban CRUD y restricciones y eliminan solo sus propios identificadores. Generan evidencia en docs/evidencias y resultados detallados en test-results, excluido de Git. No guardan tokens, trazas ni perfiles de sesión. Incluyen fallos de conexión controlados solo en procesos locales, sin modificar los servicios ni sus listas de red.
 
-audit:secrets revisa archivos actuales e historial local buscando patrones de claves y URI privadas, sin imprimir valores. No sustituye la revisión previa a una publicación futura.
+## Seguridad y límites
+RLS permanece habilitado. Todas las operaciones privadas verifican sesión y autorización. MongoDB corre solo en servidor Node.js por TLS. Cookies HttpOnly/SameSite y Secure en producción; Zod estricto, comprobación de origen, lectura HTTP limitada y errores sin secretos.
 
-Se verificó npm.cmd ci --offline --cache .npm-cache --no-audit utilizando la caché local. Para instalar en otro equipo, npm ci requiere acceso autorizado al registro.
+Las referencias entre proveedores se comprueban en el servicio; no son FK ni transacciones distribuidas y tienen ventanas de concurrencia. Los listados/dashboard están limitados a 1,000 registros. Se verificaron 20 estaciones reales por laboratorio en navegador; no hay benchmark de hardware modesto. La rama de segunda cuenta authenticated sin autorización está bloqueada por sus credenciales de prueba; la renovación tras expiración prolongada sigue pendiente.
 
-## Seguridad e integridad
-Toda operación privada verifica usuario en Supabase y pertenencia a cuentas_autorizadas. RLS protege las dos tablas principales. MongoDB opera exclusivamente en Node.js del servidor con TLS. Cookies HttpOnly, SameSite=Lax y Secure en producción. Entradas estrictas con Zod, límite de lectura de 64 KiB y comprobación de origen. Errores sin secretos y respuestas sin caché.
+## Evidencias y publicación
+[Explorador conectado a nube](docs/evidencias/nube-explorador-3d.png) · [Expediente del ciclo](docs/evidencias/nube-expediente-ciclo.png) · [Conteos persistidos](docs/evidencias/persistencia-nube.json).
 
-PostgreSQL impide borrar laboratorios con equipos. El servicio comprueba incidencias antes de borrar equipos y soluciones antes de borrar incidencias. Estas comprobaciones entre proveedores **no son claves foráneas ni transacciones distribuidas** y tienen una ventana de concurrencia.
+Los registros son sintéticos, pero la persistencia es real. Las imágenes de motor-3d-local.png/login-local.png pertenecen a pruebas locales previas y están diferenciadas en el informe.
 
-## Límites y pendientes
-- Conectividad, autenticación real, CRUD, RLS, recarga persistente e integración con datos reales pendientes.
-- Listados y dashboard limitados a 1,000 registros por entidad; sin paginación de servidor. El dashboard resume ese conjunto, no una población ilimitada.
-- Escena probada con dos estaciones sintéticas; rendimiento con un laboratorio completo y dispositivos modestos pendiente.
-- Ajuste de posiciones mediante formularios; no hay detección avanzada de colisiones ni editor de arrastre.
-- Las soluciones relacionadas usan categoría y etiquetas presentes en las soluciones vinculadas.
-- Publicación y despliegue no autorizados por ahora. No hay remoto ni URL pública.
-- ESLint 9.39.5 emitió aviso de fin de soporte; ejecuta correctamente con la configuración actual. No se hicieron actualizaciones mayores ajenas al alcance.
-
-## Git y futura publicación
-El repositorio local tiene commits. Las operaciones autorizadas requirieron confianza Git limitada al directorio para cada comando debido al propietario original del sandbox. No se modificó safe.directory global ni ninguna ACL.
-
-Antes de publicar, cuando se autorice: volver a revisar secretos e historial, confirmar cuenta académica, comprobar límites gratuitos vigentes, configurar variables y validar la red Vercel–Atlas. Cualquier excepción de red amplia requiere autorización separada. No se han contratado recursos ni realizado despliegues.
-
-Supabase: diagnóstico de conexión sin mostrar valores con npm.cmd run check:supabase. Tras crear y autorizar la cuenta DEMO, npm.cmd run verify:supabase comprueba sesión y lecturas sin depender de Atlas. Ver la guía de SQL Editor al final de BASES_DE_DATOS.md.
+Repositorio únicamente local. Publicación, GitHub y Vercel requieren autorización posterior. No se ampliaron IP de Atlas ni privilegios del usuario de aplicación, no se contrataron servicios y no se modificaron configuraciones globales.

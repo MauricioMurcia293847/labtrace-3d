@@ -57,4 +57,4 @@ with tablas(nombre) as (
  select 1 from pg_trigger where tgrelid=to_regclass('public.'||nombre) and not tgisinternal and tgfoid=to_regprocedure('public.actualizar_fecha()') and tgenabled='O')
  from (values ('laboratorios'),('equipos')) t(nombre)
 )
-select prueba,cumple from pruebas order by prueba;
+select prueba,cumple,count(*) over() as total_comprobaciones,count(*) filter(where cumple) over() as comprobaciones_correctas,bool_and(cumple) over() as todas_correctas from pruebas order by prueba;

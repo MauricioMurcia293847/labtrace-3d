@@ -17,7 +17,7 @@ function check(error:unknown){
  throw new AppError(503,'Supabase no está disponible. Revisa la conexión antes de continuar.');
 }
 export async function get(entity:Entity,id:string){
- const {db}=await session();(relational(entity)?uuid:objectId).parse(id);
+ const {db}=await session();id=(relational(entity)?uuid:objectId).parse(id);
  if(relational(entity)){
  const {data,error}=await db.from(entity).select('*').eq('id',id).maybeSingle();check(error);
  if(!data)throw new AppError(404,'El registro no existe.');
@@ -34,7 +34,7 @@ export async function list(entity:Entity){
 }
 export async function save(entity:Entity,input:unknown,id?:string){
  const {db,user}=await session();
- if(id) (relational(entity)?uuid:objectId).parse(id);
+ if(id) id=(relational(entity)?uuid:objectId).parse(id);
  const value:Record<string,unknown>=schemas[entity].parse(input);
  if(entity==='equipos'){
  const e=schemas.equipos.parse(value);
@@ -75,7 +75,7 @@ export async function save(entity:Entity,input:unknown,id?:string){
  const result=await collection.insertOne({...document,created_at:now});return {_id:result.insertedId,...document};
 }
 export async function remove(entity:Entity,id:string){
- const {db}=await session();(relational(entity)?uuid:objectId).parse(id);
+ const {db}=await session();id=(relational(entity)?uuid:objectId).parse(id);
  if(entity==='equipos'){const conflict=deletionConflict(entity,await (await mongo()).collection('incidencias').countDocuments({equipo_id:id},{limit:1}));if(conflict)throw new AppError(409,conflict);}
  if(entity==='incidencias'){const conflict=deletionConflict(entity,await (await mongo()).collection('soluciones').countDocuments({incidencia_id:new ObjectId(id)},{limit:1}));if(conflict)throw new AppError(409,conflict);}
  if(relational(entity)){
@@ -84,14 +84,14 @@ export async function remove(entity:Entity,id:string){
  }else{const result=await (await mongo()).collection(entity).deleteOne({_id:new ObjectId(id)});if(!result.deletedCount) throw new AppError(404,'El registro ya no existe.');}
 }
 export async function explore(id:string){
- uuid.parse(id);const {db}=await session();
+ id=uuid.parse(id);const {db}=await session();
  const [{data:lab,error:le},{data:equipment,error:ee}]=await Promise.all([db.from('laboratorios').select('*').eq('id',id).single(),db.from('equipos').select('*').eq('laboratorio_id',id).order('codigo')]);
  check(le||ee);if(!lab) throw new AppError(404,'Laboratorio no encontrado.');
  const incidents=await (await mongo()).collection<{equipo_id:string;estado:string}>('incidencias').find({equipo_id:{$in:(equipment??[]).map(e=>e.id)}}).toArray();
  return {laboratorio:lab,equipos:integrate(equipment??[],incidents),fuentes:['Supabase PostgreSQL','MongoDB Atlas']};
 }
 export async function dossier(id:string){
- uuid.parse(id);const {db}=await session();
+ id=uuid.parse(id);const {db}=await session();
  const {data:equipment,error}=await db.from('equipos').select('*,laboratorios(*)').eq('id',id).single();check(error);
  if(!equipment) throw new AppError(404,'Equipo no encontrado.');
  const m=await mongo(),incidents=await m.collection('incidencias').find({equipo_id:id}).sort({created_at:-1}).toArray();

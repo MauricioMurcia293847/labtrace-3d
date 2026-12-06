@@ -1,13 +1,15 @@
 {
-  "fecha": "2026-12-06T04:10:22.665Z",
+  "fecha": "2026-12-06T05:01:58.948Z",
   "archivo_existe": true,
   "variables": {
-    "MONGODB_DB": "ausente",
-    "MONGODB_URI": "ausente",
+    "MONGODB_DB": "presente_no_vacia",
+    "MONGODB_URI": "presente_no_vacia",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "presente_no_vacia",
     "NEXT_PUBLIC_SUPABASE_URL": "presente_no_vacia",
-    "SEED_EMAIL": "ausente",
-    "SEED_PASSWORD": "ausente"
+    "RLS_TEST_EMAIL": "ausente",
+    "RLS_TEST_PASSWORD": "ausente",
+    "SEED_EMAIL": "presente_no_vacia",
+    "SEED_PASSWORD": "presente_no_vacia"
   },
   "excluido_git": true,
   "versionado": false,
@@ -21,18 +23,18 @@
     {
       "endpoint": "/auth/v1/settings",
       "http": 200,
-      "registro_publico_desactivado": false,
+      "registro_publico_desactivado": true,
       "proveedor_email": true
     },
     {
       "endpoint": "/rest/v1/laboratorios",
-      "http": 404,
-      "codigo": "PGRST205"
+      "http": 401,
+      "codigo": "42501"
     },
     {
       "endpoint": "/rest/v1/equipos",
-      "http": 404,
-      "codigo": "PGRST205"
+      "http": 401,
+      "codigo": "42501"
     }
   ]
 }

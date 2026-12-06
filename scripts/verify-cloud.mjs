@@ -1,3 +1,4 @@
+import {writeFileSync} from 'node:fs';
 import {createClient} from '@supabase/supabase-js';
 import {MongoClient} from 'mongodb';
 import {uuid} from '../src/validation/schemas.ts';
@@ -18,10 +19,10 @@ try{
  const [incidents,solutions]=await Promise.all([db.collection('incidencias').countDocuments(),db.collection('soluciones').countDocuments()]);
  const missingOrigins=await db.collection('soluciones').aggregate([{$match:{incidencia_id:{$ne:null}}},{$lookup:{from:'incidencias',localField:'incidencia_id',foreignField:'_id',as:'origin'}},{$match:{origin:{$size:0}}},{$count:'count'}]).toArray();
  const indexes={incidencias:(await db.collection('incidencias').listIndexes().toArray()).length,soluciones:(await db.collection('soluciones').listIndexes().toArray()).length};
- const collections=await db.listCollections({name:{$in:['incidencias','soluciones']}}).toArray();
- const validators=collections.length===2&&collections.every(collection=>collection.options?.validator?.$jsonSchema);
+ const collections=await db.listCollections().toArray();
+ const validators=collections.filter(c=>['incidencias','soluciones'].includes(c.name)).length===2&&collections.filter(c=>['incidencias','soluciones'].includes(c.name)).every(collection=>collection.options?.validator?.$jsonSchema);
  const report={fecha:new Date().toISOString(),origen:'Servicios reales: Supabase y MongoDB Atlas',laboratorios:labs,equipos:equipment,incidencias:incidents,soluciones:solutions,equipos_huerfanos:orphans,soluciones_huerfanas:missingOrigins[0]?.count??0,indices:indexes,validadores_presentes:Boolean(validators)};
- console.log(JSON.stringify(report,null,2));
+ console.log(JSON.stringify(report,null,2));if(process.argv.includes('--save'))writeFileSync('docs/evidencias/persistencia-nube.json',JSON.stringify(report,null,2)+'\n');
  if(orphans||report.soluciones_huerfanas||!validators||labs<2||equipment<40||incidents<6||solutions<3)throw new Error('INCOMPLETE_DEMO');
  console.log('Recuperación real y referencias de la carga DEMO verificadas. Esto no sustituye las pruebas CRUD ni RLS de extremo a extremo.');
 }catch{

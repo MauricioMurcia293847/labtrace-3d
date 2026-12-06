@@ -1,0 +1,34 @@
+{
+  "fecha": "2026-12-06T05:12:14.268Z",
+  "resultados": [
+    "Cuenta real confirmada y autorizada; 40 equipos legibles; anon SELECT/INSERT y acceso directo a lista de autorizaciones rechazados.",
+    "Ambas colecciones rechazan documentos inválidos con código 121; TLS y permisos de lectura reales verificados."
+  ],
+  "atlas": [
+    {
+      "coleccion": "soluciones",
+      "documentos": 3,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "incidencia_id_1",
+        "categoria_1_etiquetas_1",
+        "titulo_text_sintomas_text_etiquetas_text"
+      ]
+    },
+    {
+      "coleccion": "incidencias",
+      "documentos": 6,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "equipo_id_1_estado_1",
+        "categoria_1",
+        "estado_1_created_at_-1"
+      ]
+    }
+  ],
+  "rls_segunda_cuenta": "Se verifica en prueba independiente."
+}

@@ -12,7 +12,7 @@ LabTrace 3D administra activos tecnológicos e incidencias académicas y conserv
 - src/data: clientes centralizados Supabase y MongoDB.
 - src/auth: verificación remota de usuario y lista de cuentas autorizadas.
 - supabase/migrations y scripts: inicialización y datos demostrativos.
-- tests: pruebas unitarias sin dependencias.
+- tests: pruebas unitarias con node:test y escenarios de navegador aislados o con servicios reales.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ GET /api/explorador/:id obtiene laboratorio y equipos desde PostgreSQL. Una cons
 
 Precedencia con ambas fuentes disponibles: fuera de servicio → incidencia activa → mantenimiento → operativo. Si falta una fuente, desconocido/error explícito. Resolver una incidencia conserva el rojo si quedan otras activas.
 
-La escena se carga con dynamic y ssr:false. Emplea modelos geométricos de escritorio, monitor, teclado, torre y silla; piso y dos paredes. OrbitControls implementa giro, zoom y desplazamiento. Hay etiquetas, selección, panel contextual, reinicio de cámara y listado alternativo. Renderizado WebGL, clic geométrico, selección por teclado, controles de cámara y alternativa sin WebGL se verificaron en Edge headless con una aplicación de pruebas aislada y datos sintéticos. El explorador con bases reales sigue pendiente.
+La escena se carga con dynamic y ssr:false. Emplea modelos geométricos de escritorio, monitor, teclado, torre y silla; piso y dos paredes. OrbitControls implementa giro, zoom y desplazamiento. Hay etiquetas, selección, panel contextual, reinicio de cámara y listado alternativo. Renderizado WebGL, clic geométrico, selección por teclado, controles de cámara y alternativa sin WebGL se verificaron en Edge headless con una aplicación de pruebas aislada y datos sintéticos. El explorador con bases reales se verificó con 20 estaciones DEMO y fuentes integradas.
 
 ## API
 - GET/POST /api/{laboratorios|equipos|incidencias|soluciones}
@@ -63,5 +63,18 @@ Los rótulos son sprites con CanvasTexture generada por código, sin fuentes des
 
 tests/scene-app importa el mismo motor y lo prueba sin autenticación ni bases; solo existe bajo el directorio de pruebas y se inicia en otro puerto. No se añadió una ruta sin autenticación a producción. Las pruebas de selección esperan fotogramas reales antes de hacer clic y antes de capturar evidencia tras reiniciar cámara.
 
-Las pruebas de la app principal arrancan producción con configuración de servicios vacía para verificar que falle cerrada. No prueban una sesión válida ni persistencia y no pueden sustituir la aceptación contra los proyectos nuevos.
-Las pruebas HTTP sin servicios usan scripts/browser-server.mjs: compila en .next-browser-tests con variables explícitamente vacías antes de iniciar el servidor. La compilación normal .next conserva la configuración real. check-supabase.mjs consulta solo el proyecto indicado en .env.local y registra metadatos sin credenciales; verify-supabase.mjs queda preparado para la cuenta DEMO autorizada.
+Las pruebas de la app principal arrancan producción con configuración de servicios vacía para verificar que falle cerrada. Esas pruebas aisladas no prueban sesión válida ni persistencia. La aceptación real ahora se ejecuta por separado con playwright.live.config.ts.
+Las pruebas HTTP sin servicios usan scripts/browser-server.mjs: compila en .next-browser-tests con variables explícitamente vacías antes de iniciar el servidor. La compilación normal .next conserva la configuración real. check-supabase.mjs consulta solo el proyecto indicado en .env.local y registra metadatos sin credenciales; verify-supabase.mjs comprobó la sesión DEMO autorizada y lecturas reales.
+
+## Validación con servicios reales
+La aplicación local ya se ejecutó contra Supabase y Atlas reales, con datos sintéticos persistidos. CRUD, expediente, estados visuales, recarga, generación de solución y restricciones se verificaron en tests/live/cloud.spec.ts. La escena importada por la aplicación no usa fixtures ni APIs simuladas en ese modo.
+
+playwright.live.config.ts usa tres procesos locales: normal (3102), URI MongoDB inalcanzable solo para ese proceso (3103) y transporte Supabase fallido mediante scripts/fault-supabase.mjs (3104). Los dos últimos son fallos controlados de pruebas; no modifican proveedores, IP, TLS ni RLS. Traces/videos/storageState se omiten para no guardar credenciales. Las capturas solo se toman en pantallas autenticadas sin campos de contraseña.
+
+La sesión distingue falta de autenticación (401), falta de autorización (403) y fallos del servicio (503). Los errores de transporte de Auth no se presentan como contraseña incorrecta. La prueba de segunda cuenta authenticated sin autorización depende de variables temporales y está pendiente; el resto de escenarios reales pasó.
+
+La inicialización MongoDB compara validadores y omite collMod si coinciden. Un cambio que requiera permisos administrativos puede usar MONGODB_INIT_URI separada, exclusiva del script; el cliente de la app no la lee. La creación y repetición actuales funcionaron con readWrite de labtrace.
+
+El catálogo SQL se amplió con conteos de las 46 comprobaciones. La autorización manual cambió a un único valor null editable, evitando el reemplazo global del UUID provisional que causó P0001.
+
+Se normalizan UUID/ObjectId tanto al validar cuerpos como al validar rutas. PostgreSQL acepta UUID sin depender de mayúsculas, pero MongoDB conserva equipo_id como texto: usar una forma canónica evita incidencias invisibles y comprobaciones de borrado con diferencias de escritura.

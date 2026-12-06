@@ -19,3 +19,10 @@ test('equipo valida posición, estado y especificaciones simples',()=>{
  assert.equal(schemas.equipos.safeParse(equipment).success,true);
  for(const value of [{posicion_x:51},{rotacion:361},{estado_base:'verde'},{especificaciones:{$where:{op:'x'}}}])assert.equal(schemas.equipos.safeParse({...equipment,...value}).success,false);
 });
+
+test('UUID y ObjectId se normalizan para conservar referencias entre proveedores',()=>{
+ const id='abcdefab-1234-4567-89ab-abcdefabcdef';
+ assert.equal(uuid.parse(id.toUpperCase()),id);
+ assert.equal(objectId.parse('ABCDEF123456ABCDEF123456'),'abcdef123456abcdef123456');
+ assert.equal(schemas.incidencias.parse({...incident,equipo_id:id.toUpperCase()}).equipo_id,id);
+});

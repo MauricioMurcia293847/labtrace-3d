@@ -1,6 +1,6 @@
 import {z} from 'zod';
 const text=z.string().trim().min(1).max(200), description=z.string().trim().max(10000);
-export const uuid=z.uuid(),objectId=z.string().regex(/^[a-f\d]{24}$/i);
+export const uuid=z.uuid().transform(value=>value.toLowerCase()),objectId=z.string().regex(/^[a-f\d]{24}$/i).transform(value=>value.toLowerCase());
 export const categories=['Hardware','Software','Redes','Periféricos','Otros'] as const;
 export const schemas={
 laboratorios:z.object({codigo:text,nombre:text,edificio:text,descripcion:description,ancho:z.number().positive().max(100),largo:z.number().positive().max(100),filas:z.number().int().min(1).max(30),columnas:z.number().int().min(1).max(30)}).strict(),

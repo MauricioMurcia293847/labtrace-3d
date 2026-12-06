@@ -1,13 +1,14 @@
--- Ejecutar solo tras crear la cuenta desde Authentication > Users.
--- Sustituir UNA VEZ el UUID del ejemplo por el User UID real.
+-- Ejecutar solo tras crear y confirmar la cuenta DEMO desde Authentication > Users.
+-- Editar SOLO el valor null de la declaración cuenta; no usar reemplazo global.
+-- Ejemplo de forma: cuenta uuid := 'UUID-REAL-DE-AUTH'; (no copiar este marcador).
 -- No introducir contraseñas en SQL, chat ni repositorio.
 begin;
 do $$
 declare
- cuenta uuid := '00000000-0000-0000-0000-000000000000';
+ cuenta uuid := null; -- ÚNICO lugar que debe editarse con el User UID.
 begin
- if cuenta='00000000-0000-0000-0000-000000000000'::uuid then
-  raise exception 'Sustituye el UUID de ejemplo por el User UID real de la cuenta DEMO.';
+ if cuenta is null then
+  raise exception 'Asigna el User UID real únicamente en la declaración cuenta.';
  end if;
  if not exists(select 1 from auth.users where id=cuenta and email_confirmed_at is not null) then
   raise exception 'La cuenta debe existir en Supabase Auth y tener correo confirmado.';

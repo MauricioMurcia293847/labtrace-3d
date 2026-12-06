@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-12-06T05:12:12.203Z",
+  "origen": "Aplicación local contra Supabase y Atlas reales",
+  "resultados": [
+    "20 estaciones de Supabase combinadas con incidencias reales de Atlas; precedencia DEMO correcta.",
+    "Expediente recupera las tres incidencias del equipo DEMO y persiste tras recargar.",
+    "CRUD laboratorios/equipos/incidencias; referencias inválidas rechazadas; diagnóstico, múltiples activas y estados verde/rojo/amarillo/gris correctos.",
+    "Solución creada desde formulario prellenado de incidencia resuelta; CRUD solución y expediente combinado comprobados.",
+    "Borrado permitido y GET 404 posteriores en las cuatro entidades; restricciones previas devolvieron 409."
+  ],
+  "estados_demo": {
+    "operativo": 16,
+    "incidencia": 2,
+    "mantenimiento": 1,
+    "fuera_de_servicio": 1
+  },
+  "limpieza_temporales": true
+}

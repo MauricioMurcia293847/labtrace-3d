@@ -8,9 +8,15 @@ export const definitions={
  _id:{bsonType:'objectId'},incidencia_id:{bsonType:['objectId','null']},titulo:{bsonType:'string',minLength:1,maxLength:200},categoria:{enum:category},sintomas:{bsonType:'array',minItems:1,items:str},procedimiento:{bsonType:'array',minItems:1,items:str},etiquetas:{bsonType:'array',items:str},recomendaciones:str,created_at:date,updated_at:date
  }}}
 };
+function canonical(value){return JSON.stringify(value,(_,entry)=>entry&&typeof entry==='object'&&!Array.isArray(entry)?Object.fromEntries(Object.entries(entry).sort(([a],[b])=>a.localeCompare(b))):entry);}
 export async function initialize(db){
  for(const [name,validator] of Object.entries(definitions)){
- if(await db.listCollections({name}).hasNext()) await db.command({collMod:name,validator,validationLevel:'strict',validationAction:'error'});
+ const existing=(await db.listCollections({name}).toArray())[0];
+ if(existing){
+ const options=existing.options??{};
+ if(canonical(options.validator)!==canonical(validator)||(options.validationLevel??'strict')!=='strict'||(options.validationAction??'error')!=='error')
+ await db.command({collMod:name,validator,validationLevel:'strict',validationAction:'error'});
+ }
  else await db.createCollection(name,{validator,validationLevel:'strict',validationAction:'error'});
  }
  await db.collection('incidencias').createIndexes([{key:{equipo_id:1,estado:1}},{key:{categoria:1}},{key:{estado:1,created_at:-1}}]);

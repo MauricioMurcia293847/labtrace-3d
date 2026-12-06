@@ -18,7 +18,8 @@
     "verify:cloud": "node --env-file=.env.local scripts/verify-cloud.mjs",
     "audit:secrets": "node scripts/audit-secrets.mjs",
     "check:supabase": "node scripts/check-supabase.mjs",
-    "verify:supabase": "node scripts/verify-supabase.mjs"
+    "verify:supabase": "node scripts/verify-supabase.mjs",
+    "test:live": "playwright test --config=playwright.live.config.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.0",

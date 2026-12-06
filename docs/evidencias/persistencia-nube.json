@@ -1,0 +1,15 @@
+{
+  "fecha": "2026-12-06T05:12:22.442Z",
+  "origen": "Servicios reales: Supabase y MongoDB Atlas",
+  "laboratorios": 2,
+  "equipos": 40,
+  "incidencias": 6,
+  "soluciones": 3,
+  "equipos_huerfanos": 0,
+  "soluciones_huerfanas": 0,
+  "indices": {
+    "incidencias": 4,
+    "soluciones": 4
+  },
+  "validadores_presentes": true
+}
