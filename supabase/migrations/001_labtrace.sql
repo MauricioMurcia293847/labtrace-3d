@@ -7,6 +7,8 @@ create table if not exists public.cuentas_autorizadas (
 );
 alter table public.cuentas_autorizadas enable row level security;
 revoke all on public.cuentas_autorizadas from public, anon, authenticated;
+-- La función consulta la lista privada sin conceder lectura directa de las cuentas autorizadas.
+-- SECURITY DEFINER usa search_path vacío para evitar resolver objetos ajenos.
 create or replace function public.es_autorizado() returns boolean
 language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.cuentas_autorizadas where usuario_id=(select auth.uid()));
@@ -50,6 +52,8 @@ drop trigger if exists laboratorios_updated on public.laboratorios;
 create trigger laboratorios_updated before update on public.laboratorios for each row execute function public.actualizar_fecha();
 drop trigger if exists equipos_updated on public.equipos;
 create trigger equipos_updated before update on public.equipos for each row execute function public.actualizar_fecha();
+-- Los grants habilitan operaciones; cada política exige además la identidad autorizada.
+-- USING protege las filas existentes y WITH CHECK valida los valores que se escriben.
 alter table public.laboratorios enable row level security;
 alter table public.equipos enable row level security;
 revoke all on public.laboratorios,public.equipos from public,anon,authenticated;

@@ -1,3 +1,4 @@
+-- La autorización se vincula al UUID existente de Auth; no crea usuarios ni cambia contraseñas.
 -- Ejecutar solo tras crear y confirmar la cuenta DEMO desde Authentication > Users.
 -- Editar SOLO el valor null de la declaración cuenta; no usar reemplazo global.
 -- Ejemplo de forma: cuenta uuid := 'UUID-REAL-DE-AUTH'; (no copiar este marcador).

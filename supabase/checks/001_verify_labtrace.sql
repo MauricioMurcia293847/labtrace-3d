@@ -1,3 +1,4 @@
+-- Auditoría de catálogo de solo lectura: comprueba estructura y políticas, no reemplaza las pruebas funcionales.
 -- Ejecutar DESPUÉS de 001_labtrace.sql en SQL Editor del proyecto LabTrace.
 -- Solo consulta catálogos. No modifica datos ni muestra credenciales.
 -- Todas las filas deben devolver cumple=true.
