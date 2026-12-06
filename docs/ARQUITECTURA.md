@@ -30,7 +30,7 @@ GET /api/explorador/:id obtiene laboratorio y equipos desde PostgreSQL. Una cons
 
 Precedencia con ambas fuentes disponibles: fuera de servicio → incidencia activa → mantenimiento → operativo. Si falta una fuente, desconocido/error explícito. Resolver una incidencia conserva el rojo si quedan otras activas.
 
-La escena se carga con dynamic y ssr:false. Emplea modelos geométricos de escritorio, monitor, teclado, torre y silla; piso y dos paredes. OrbitControls implementa giro, zoom y desplazamiento. Hay etiquetas, selección, panel contextual, reinicio de cámara y listado alternativo. Todo esto está implementado en código y pendiente de verificación WebGL.
+La escena se carga con dynamic y ssr:false. Emplea modelos geométricos de escritorio, monitor, teclado, torre y silla; piso y dos paredes. OrbitControls implementa giro, zoom y desplazamiento. Hay etiquetas, selección, panel contextual, reinicio de cámara y listado alternativo. Renderizado WebGL, clic geométrico, selección por teclado, controles de cámara y alternativa sin WebGL se verificaron en Edge headless con una aplicación de pruebas aislada y datos sintéticos. El explorador con bases reales sigue pendiente.
 
 ## API
 - GET/POST /api/{laboratorios|equipos|incidencias|soluciones}
@@ -40,14 +40,14 @@ La escena se carga con dynamic y ssr:false. Emplea modelos geométricos de escri
 - POST /api/auth: correo y contraseña
 - DELETE /api/auth: cerrar sesión
 
-PUT recibe la representación editable completa; no acepta operadores MongoDB arbitrarios. Formularios visibles en español. Validaciones estrictas, cuerpo máximo de 64 KiB y comprobación de Origin en mutaciones. Autenticación verificada con getUser, después autorización con es_autorizado. Sin autorización pública de escritura.
+PUT recibe la representación editable completa; no acepta operadores MongoDB arbitrarios. Formularios visibles en español. Validaciones estrictas, cuerpo máximo de 64 KiB y comprobación estricta de Origin frente al Host y protocolo en mutaciones. Se evita comparar con el host normalizado de NextURL para conservar el funcionamiento en loopback. La lectura de cuerpos se limita durante el streaming, antes del parseo JSON. Autenticación verificada con getUser, después autorización con es_autorizado. Sin autorización pública de escritura.
 
 ## Decisiones
 Se usa @supabase/ssr para transportar la sesión mediante cookies y @supabase/supabase-js en seed. No se utiliza clave privilegiada de Supabase. El cliente MongoDB conserva un pool de hasta 5 conexiones por instancia y restablece la promesa tras errores. El nombre de base está fijado a labtrace y se exige SRV/TLS.
 
-Proxy renueva sesión y establece cookies HttpOnly, SameSite=Lax y Secure en producción. El cliente de rutas aún requiere aplicar estas opciones explícitas también en el login; actualización bloqueada por permisos. La API y páginas vuelven a verificar autorización independientemente del proxy.
+Proxy renueva sesión y establece cookies HttpOnly, SameSite=Lax y Secure en producción. El cliente de rutas aplica también estas opciones explícitas, incluido el login. La API y páginas vuelven a verificar autorización independientemente del proxy.
 
-No se añadieron bibliotecas de UI, estado global, ORM, microservicios ni P2. Pruebas con node:test evitan dependencia adicional. Las versiones están declaradas pero su compatibilidad de instalación no se pudo verificar.
+No se añadieron bibliotecas de UI, estado global, ORM, microservicios ni P2. Las pruebas unitarias usan node:test. Se añadió Playwright únicamente como dependencia de desarrollo para pruebas automatizadas de navegador. Instalación, tipos, lint y compilación están verificados; la resolución completa se conserva en package-lock.json.
 
 ## Referencias consultadas
 - [Next.js: instalación y requisitos](https://nextjs.org/docs/app/getting-started/installation).
@@ -57,3 +57,10 @@ No se añadieron bibliotecas de UI, estado global, ORM, microservicios ni P2. Pr
 - [Driver MongoDB en npm](https://www.npmjs.com/package/mongodb).
 
 Las referencias fundamentan el diseño; no son evidencia de compilación o conectividad de esta aplicación.
+
+## Estabilidad del motor y pruebas aisladas
+Los rótulos son sprites con CanvasTexture generada por código, sin fuentes descargadas ni raíces HTML adicionales. Esto corrigió la desaparición de etiquetas observada con Html de Drei durante el montaje en modo estricto. No se deshabilitó ese modo. Las texturas se liberan al desmontar.
+
+tests/scene-app importa el mismo motor y lo prueba sin autenticación ni bases; solo existe bajo el directorio de pruebas y se inicia en otro puerto. No se añadió una ruta sin autenticación a producción. Las pruebas de selección esperan fotogramas reales antes de hacer clic y antes de capturar evidencia tras reiniciar cámara.
+
+Las pruebas de la app principal arrancan producción con configuración de servicios vacía para verificar que falle cerrada. No prueban una sesión válida ni persistencia y no pueden sustituir la aceptación contra los proyectos nuevos.

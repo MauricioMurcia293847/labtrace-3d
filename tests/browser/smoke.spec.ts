@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test';
-test('login visible en español sin errores de ejecución',async({page})=>{
+test('login visible en español sin errores de ejecución',async({page},testInfo)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/login');
  await expect(page.getByRole('heading',{name:'Bienvenido a tu laboratorio'})).toBeVisible();
  await expect(page.getByLabel('Correo electrónico')).toBeVisible();
  await expect(page.getByLabel('Contraseña')).toBeVisible();
  await expect(page.locator('html')).toHaveAttribute('lang','es');
- expect(errors).toEqual([]);
+ expect(errors).toEqual([]);await page.screenshot({path:testInfo.outputPath('login-local.png')});
 });
 test('validación HTML impide enviar formulario vacío',async({page})=>{
  await page.goto('/login');await page.getByRole('button',{name:'Iniciar sesión'}).click();
@@ -51,4 +51,10 @@ test('API de login rechaza entradas inválidas sin filtrar secretos',async({requ
 test('endpoints y cabeceras de seguridad conservan errores controlados',async({request})=>{
  const unknown=await request.get('/api/desconocido');expect(unknown.status()).toBe(404);
  const response=await request.get('/login');expect(response.headers()['x-frame-options']).toBe('DENY');expect(response.headers()['x-content-type-options']).toBe('nosniff');
+});
+
+test('API rechaza JSON roto y cuerpos mayores de 64 KiB',async({request})=>{
+ const headers={Origin:'http://127.0.0.1:3100','Content-Type':'application/json'};
+ const malformed=await request.post('/api/auth',{headers,data:'{'});expect(malformed.status()).toBe(400);expect(malformed.headers()['cache-control']).toContain('no-store');
+ const oversized=await request.post('/api/auth',{headers,data:JSON.stringify({email:'demo@example.invalid',password:'x'.repeat(70000)})});expect(oversized.status()).toBe(413);
 });

@@ -7,7 +7,26 @@ import type {Entity} from '@/types/models';
 import {integrate} from '@/domain/integration.mjs';
 import {deletionConflict,solutionReferenceValid} from '@/domain/constraints.mjs';
 const relational=(entity:Entity)=>entity==='laboratorios'||entity==='equipos';
-function check(error:unknown){if(error) throw new AppError(409,'No fue posible guardar: revisa códigos únicos y referencias.');}
+function check(error:unknown){
+ if(!error)return;
+ const code=typeof error==='object'&&'code' in error?String(error.code):'';
+ if(code==='23505')throw new AppError(409,'El código ya existe. Utiliza uno diferente.');
+ if(code==='23503')throw new AppError(409,'No se puede completar la operación: hay registros relacionados o la referencia no existe.');
+ if(code==='23514')throw new AppError(400,'Los datos no cumplen las restricciones del registro.');
+ if(code==='PGRST116')throw new AppError(404,'El registro no existe.');
+ throw new AppError(503,'Supabase no está disponible. Revisa la conexión antes de continuar.');
+}
+export async function get(entity:Entity,id:string){
+ const {db}=await session();(relational(entity)?uuid:objectId).parse(id);
+ if(relational(entity)){
+ const {data,error}=await db.from(entity).select('*').eq('id',id).maybeSingle();check(error);
+ if(!data)throw new AppError(404,'El registro no existe.');
+ return data;
+ }
+ const record=await (await mongo()).collection(entity).findOne({_id:new ObjectId(id)});
+ if(!record)throw new AppError(404,'El registro no existe.');
+ return record;
+}
 export async function list(entity:Entity){
  const {db}=await session();
  if(relational(entity)){const {data,error}=await db.from(entity).select('*').order('created_at',{ascending:false}).limit(1000);check(error);return data??[];}
@@ -43,7 +62,7 @@ export async function save(entity:Entity,input:unknown,id?:string){
  if(previous&&previous.equipo_id!==i.equipo_id) throw new AppError(400,'No se puede cambiar el equipo de una incidencia.');
  document={...document,resolved_at:i.estado==='resuelta'?(previous?.resolved_at??now):null};
  const event={fecha:now,tipo:previous?(previous.estado!==i.estado?'cambio_estado':'edicion'):'reporte',descripcion:previous?'Registro actualizado: '+i.estado:'Incidencia reportada',usuario:user.id};
- if(id){await collection.updateOne({_id:new ObjectId(id)},{$set:document,$push:{historial:event}} as never);return {_id:id,...document};}
+ if(id){await m.collection<{historial:typeof event[]}>('incidencias').updateOne({_id:new ObjectId(id)},{$set:document,$push:{historial:event}});return {_id:id,...document};}
  document={...document,reportado_por:user.id,historial:[event]};
  }
  if(entity==='soluciones'){

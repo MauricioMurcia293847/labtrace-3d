@@ -1,19 +1,26 @@
 import {test,expect} from '@playwright/test';
+import {PerspectiveCamera,Vector3} from 'three';
 const sceneURL='http://127.0.0.1:3101';
-test('motor real: contexto WebGL, etiquetas, selección y cámara',async({page},testInfo)=>{
+test('motor real: contexto WebGL, selección geométrica, teclado y cámara',async({page},testInfo)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(sceneURL);
- await expect(page.getByRole('button',{name:'PRUEBA-PC-01',exact:true})).toBeVisible({timeout:30000});
- const canvas=page.locator('canvas');await expect(canvas).toBeVisible();
+ const selector=page.getByLabel('Seleccionar equipo en escena');
+ await expect(selector.locator('option')).toHaveCount(3);
+ const canvas=page.locator('canvas');await expect(canvas).toBeVisible();await expect(canvas).toHaveAttribute('data-scene-ready','true');
  const renderer=await canvas.evaluate((element:HTMLCanvasElement)=>{const gl=element.getContext('webgl2')??element.getContext('webgl');return gl?{version:gl.getParameter(gl.VERSION),width:gl.drawingBufferWidth,height:gl.drawingBufferHeight}:null;});
  expect(renderer).not.toBeNull();expect(renderer?.width).toBeGreaterThan(0);
- await page.getByRole('button',{name:'PRUEBA-PC-02',exact:true}).click();
- await expect(page.getByLabel('Selección de prueba')).toHaveText('20000000-0000-4000-8000-000000000002');
- await expect(page.getByRole('button',{name:'PRUEBA-PC-02',exact:true})).toHaveClass(/selected/);
  const box=await canvas.boundingBox();if(!box)throw new Error('Canvas sin dimensiones');
+ const camera=new PerspectiveCamera(45,box.width/box.height,0.1,1000);camera.position.set(12,12,10);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ const point=new Vector3(2,0.85,0).project(camera);
+ await page.mouse.click(box.x+(point.x+1)*box.width/2,box.y+(1-point.y)*box.height/2);
+ await expect(page.getByLabel('Selección de prueba')).toHaveText('20000000-0000-4000-8000-000000000002');
+ await expect(selector).toHaveValue('20000000-0000-4000-8000-000000000002');
+ await selector.selectOption('20000000-0000-4000-8000-000000000001');
+ await expect(page.getByLabel('Selección de prueba')).toHaveText('20000000-0000-4000-8000-000000000001');
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+80,box.y+box.height/2+30,{steps:10});await page.mouse.up();await page.mouse.wheel(0,150);
  await page.getByRole('button',{name:'Restablecer cámara'}).click();
- await expect(page.getByRole('button',{name:'PRUEBA-PC-01',exact:true})).toBeVisible();
+ await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('canvas')).toHaveAttribute('data-scene-ready','true');
+ await expect(selector).toHaveValue('20000000-0000-4000-8000-000000000001');
  expect(errors).toEqual([]);
  await testInfo.attach('contexto-webgl-local',{body:JSON.stringify(renderer),contentType:'application/json'});
  await page.screenshot({path:testInfo.outputPath('motor-3d-fixture-local.png')});

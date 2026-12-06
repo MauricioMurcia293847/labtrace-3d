@@ -1,6 +1,9 @@
 # Bases de datos e integración
-## PostgreSQL / Supabase
-laboratorios conserva identidad, código único, dimensiones y distribución. equipos contiene atributos administrativos, especificaciones JSONB, transformación espacial y FK laboratorio_id. UUID como PK, timestamps con zona horaria y trigger updated_at. Unicidad de (laboratorio_id,codigo). FK ON DELETE RESTRICT impide borrar laboratorios con equipos. Índices por laboratorio y estado.
+## Modelo relacional
+PostgreSQL/Supabase conserva la información administrativa estable:
+- laboratorios: UUID, código único, nombre, edificio, descripción, dimensiones, filas/columnas y timestamps.
+- equipos: UUID, FK al laboratorio, código único dentro de su laboratorio, datos del equipo, especificaciones JSONB, posición/rotación, estado administrativo y timestamps.
+- cuentas_autorizadas: UUID de Supabase Auth; tabla auxiliar cerrada a clientes para habilitar cuentas de demostración.
 
 ```mermaid
 erDiagram
@@ -24,42 +27,96 @@ erDiagram
  }
 ```
 
-Estados administrativos: operativo, mantenimiento, fuera_de_servicio. Dimensiones >0 y <=100; filas/columnas 1..30; rotación -360..360. El servicio comprueba margen espacial de 0.8 m antes de guardar equipos o reducir dimensiones. La base no replica toda esa validación espacial.
+Estados: operativo, mantenimiento, fuera_de_servicio. Dimensiones positivas hasta 100; filas/columnas 1..30; rotación -360..360. UNIQUE(laboratorio_id,codigo), índices por laboratorio/estado y FK ON DELETE RESTRICT. El trigger mantiene updated_at. El servicio valida margen de 0.8 m y evita reducir dimensiones dejando equipos fuera.
 
-cuentas_autorizadas es una tercera tabla auxiliar cerrada a anon/authenticated. es_autorizado es SECURITY DEFINER con search_path vacío y acceso restringido; comprueba el UUID de Auth. RLS de las dos tablas permite operaciones exclusivamente a cuentas autorizadas. Registro público debe desactivarse manualmente en el proyecto nuevo.
+RLS permite operaciones solo a usuarios autenticados cuyo UUID existe en cuentas_autorizadas. es_autorizado es SECURITY DEFINER con search_path vacío, referencias calificadas y ejecución restringida. Las cuentas no pueden agregarse a sí mismas a la lista.
 
-## MongoDB Atlas
-incidencias almacena documentos con equipo_id (UUID string), categoría, prioridad, estado, diagnóstico, resolución, identidad verificada del reportante, historial con BSON Date y responsable UUID, timestamps y resolved_at. soluciones almacena artículo, síntomas, pasos ordenados, etiquetas, recomendaciones y referencia ObjectId opcional a incidencia.
+Migración: supabase/migrations/001_labtrace.sql. Se puede repetir sobre el esquema esperado; no repara automáticamente esquemas divergentes.
 
-Validadores JSON Schema estrictos y additionalProperties:false en documentos raíz. Índices:
-- incidencias: (equipo_id,estado), categoria, (estado,created_at).
-- soluciones: incidencia_id, (categoria,etiquetas), texto en titulo/sintomas/etiquetas.
+## Modelo documental
+incidencias: ObjectId, equipo_id UUID string, título, descripción, categoría, prioridad, estado, diagnóstico, resolución, reportante verificado, historial de eventos, BSON Date de creación/actualización y resolved_at nullable.
 
-El esquema de MongoDB complementa la validación Zod. El patrón de UUID del validador documental es menos estricto que Zod; la aplicación valida UUID antes de escribir. Historial actualizado mediante $push y usuario de la sesión verificada, nunca mediante identidad libre del cliente.
+soluciones: ObjectId, incidencia_id ObjectId o null para artículos independientes, título, categoría, síntomas, pasos ordenados, etiquetas, recomendaciones y fechas BSON.
 
-## Distribución de responsabilidad
-Relaciones administrativas estables y restricciones locales → PostgreSQL.
-Incidencias, eventos variables y procedimientos reutilizables → MongoDB.
-No se copian nombres ni especificaciones de equipos a MongoDB. El UUID string enlaza ambas fuentes. Las fechas MongoDB se serializan como ISO al responder JSON, conservando BSON Date en almacenamiento.
+Validadores JSON Schema estrictos y restricciones Zod en la aplicación. Índices:
+- incidencias: (equipo_id,estado), categoría y (estado,created_at).
+- soluciones: incidencia_id, (categoria,etiquetas), índice de texto en título/síntomas/etiquetas.
 
-El expediente combina equipo y laboratorio, incidencias históricas y activas, soluciones vinculadas y otras de la misma categoría. Relación por etiquetas aún pendiente.
+El buscador visible filtra los registros recuperados; todavía no utiliza búsqueda paginada del lado servidor. El índice de texto queda preparado.
 
-## Integridad y concurrencia
-Antes de crear incidencia se verifica existencia del equipo. El equipo de una incidencia existente es inmutable. Antes de guardar una solución vinculada se comprueba que la incidencia exista y esté resuelta. Al borrar equipo se consulta si hay cualquier incidencia, incluso resuelta; al borrar incidencia se consulta si hay soluciones vinculadas. Un laboratorio con equipos está protegido por FK real en PostgreSQL.
+El patrón UUID documental es menos estricto que Zod. Los operadores de consulta están construidos por el servidor; no se aceptan operadores arbitrarios del cliente. El historial añade fecha, tipo, descripción y UUID de la sesión verificada.
 
-Estas comprobaciones entre servicios NO son claves foráneas ni transacciones distribuidas. Dos operaciones concurrentes pueden intercalarse entre verificación y escritura. No hay garantía de atomicidad entre PostgreSQL y MongoDB. Para esta demostración se requiere operación administrativa controlada; una versión con alta concurrencia requeriría coordinación y conciliación adicionales. No se implementó esa garantía.
+## Integración y límites
+El UUID del equipo enlaza ambas bases. El explorador obtiene laboratorio/equipos y consulta incidencias con un solo filtro equipo_id $in. Agrupa del lado servidor, calcula estados y entrega datos normalizados. El expediente incluye laboratorio, especificaciones, incidencias, soluciones vinculadas y sugerencias por categoría o etiquetas de soluciones vinculadas.
 
-El módulo src/domain/constraints.mjs está preparado y probado pero su refactor de integración no se pudo aplicar. El servicio contiene sus propias comprobaciones equivalentes, aún no ejecutadas frente a servicios reales.
+No se duplican nombres/especificaciones de equipos en MongoDB. Los eventos flexibles y procedimientos reutilizables justifican el modelo documental; las relaciones administrativas y restricciones locales justifican PostgreSQL.
 
-## Inicialización reproducible
-1. Ejecutar migración SQL versionada (transacción, IF NOT EXISTS, políticas y triggers recreables).
-2. Crear cuentas de demostración y autorizarlas.
-3. Configurar usuario Atlas limitado a labtrace y permitir IP académica requerida.
-4. Ejecutar npm.cmd run db:mongo con permisos para collMod/createCollection/createIndex en esta base.
-5. Cambiar a credencial de ejecución mínima readWrite, si fue necesaria una de inicialización separada.
-6. Ejecutar npm.cmd run seed con cuenta autorizada.
+Antes de crear incidencia se verifica equipo existente; el equipo de una incidencia es inmutable. Las soluciones vinculadas requieren incidencia existente y resuelta. Se impide eliminar equipo con cualquier incidencia e incidencia con soluciones vinculadas. La FK PostgreSQL impide borrar laboratorio con equipos.
 
-La migración inicial es repetible sobre el esquema esperado; no es una herramienta automática de reparación de esquemas divergentes. El seed no realiza borrado masivo. IDs demostrativos estables, upsert SQL y $setOnInsert MongoDB. Una carga parcial entre proveedores debe reintentarse; no se promete todo-o-nada.
+**Las comprobaciones entre proveedores no son claves foráneas ni transacciones distribuidas.** Hay una ventana de concurrencia entre comprobar y escribir. Acceso SQL directo autorizado también puede eludir comprobaciones MongoDB. No se promete atomicidad entre PostgreSQL y MongoDB ni se implementa conciliación distribuida en el MVP.
 
-## Seguridad y configuración pendiente
-URI MongoDB solo en servidor, TLS activado. Supabase por HTTPS y clave publicable; RLS limita acceso. .env.local y variantes excluidas de Git. No se configuró ningún servicio ni se utilizaron credenciales de proyectos previos. No hay evidencias de nube, excepciones de red aplicadas ni servicios facturables contratados.
+## Configuración de los proyectos nuevos
+Estado actual: proyectos y credenciales ausentes. Los pasos de plataforma requieren cuenta académica/autenticación. No se utilizarán recursos anteriores ni empresariales.
+
+### 1. Preparar variables locales
+Crear .env.local a partir de .env.example solamente si no existe. Completarlo directamente en el editor; no pegar secretos en chat ni capturas. Node/Next lo cargan localmente. Mantener MONGODB_DB=labtrace.
+
+La clave Supabase es publicable; no utilizar service_role. La contraseña administrativa PostgreSQL del proyecto no es necesaria para este cliente.
+
+### 2. Crear Supabase LabTrace
+1. En una cuenta/organización exclusivamente académica, crear un proyecto NUEVO llamado LabTrace con plan Free disponible. Revisar que la interfaz no exija pago. Si la capacidad gratuita está agotada, detener la creación sin tocar proyectos ajenos ni contratar capacidad.
+2. Elegir región adecuada para el trabajo académico y guardar la contraseña administrativa directamente en un gestor seguro.
+3. En SQL Editor del proyecto nuevo, ejecutar el contenido exacto de supabase/migrations/001_labtrace.sql.
+4. En Authentication, deshabilitar registro de nuevos usuarios. Mantener correo/contraseña como proveedor.
+5. Crear una cuenta de demostración desde la administración de Auth y confirmar su correo mediante el mecanismo de la plataforma. No usar datos personales de estudiantes/docentes.
+6. Copiar su UUID e insertar desde SQL Editor:
+
+```sql
+insert into public.cuentas_autorizadas(usuario_id)
+values ('UUID-REAL-DE-LA-CUENTA-DE-AUTH')
+on conflict do nothing;
+```
+
+El texto anterior es un marcador que debe sustituirse; no es un UUID válido. La cuenta se administra en el proyecto propio, no mediante una clave privilegiada publicada.
+
+7. Copiar Project URL y publishable key del panel Connect/API a NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY en .env.local. Configurar Site URL local http://localhost:3000. No agregar URL de despliegue inexistente.
+8. Verificar en el panel las dos tablas, la FK, unicidad y RLS. La cuenta de demostración debe aparecer en Auth y en cuentas_autorizadas.
+
+La disponibilidad del plan y sus límites se comprueban en la cuenta, no se da por garantizada. Referencias oficiales: [Next.js con Supabase](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs), [facturación](https://supabase.com/docs/guides/platform/billing-on-supabase), [preguntas sobre límites](https://supabase.com/docs/guides/platform/billing-faq).
+
+### 3. Crear MongoDB Atlas labtrace
+1. En cuenta/organización académica, crear proyecto NUEVO LabTrace y clúster Free/M0 disponible. No seleccionar Flex, Dedicated ni opciones facturables.
+2. En Network Access del proyecto NUEVO, permitir solamente la IP pública necesaria para desarrollo. No tocar listas de proyectos anteriores. No agregar 0.0.0.0/0 ni una excepción amplia sin autorización específica.
+3. Crear usuario de ejecución con rol readWrite restringido a la base labtrace; sin roles para otras bases.
+4. Para inicializar/reaplicar validadores, utilizar temporalmente un usuario de inicialización con dbAdmin exclusivamente en labtrace, o privilegios equivalentes limitados (collMod, creación de colecciones/índices y listado). No utilizar atlasAdmin ni readWriteAnyDatabase.
+5. Obtener la URI de conexión del driver Node.js. Colocar la contraseña directamente en .env.local con los caracteres especiales codificados para URI. Usar mongodb+srv y TLS. No enviarla al chat.
+6. Con la credencial de inicialización en MONGODB_URI ejecutar npm.cmd run db:mongo.
+7. Sustituir MONGODB_URI por la credencial de ejecución readWrite y revocar/eliminar la cuenta temporal de inicialización si ya no se necesita. Los datos de la aplicación se limitan a labtrace.
+8. Verificar en Data Explorer incidencias y soluciones, validadores e índices. Si el comando falla, no declarar inicialización completa.
+
+Referencias oficiales: [clúster gratuito](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), [usuarios de base de datos](https://www.mongodb.com/docs/atlas/tutorial/create-mongodb-user-for-cluster/), [acceso de red y usuarios](https://www.mongodb.com/docs/atlas/security/quick-start/).
+
+No se ha configurado conectividad Vercel–Atlas. Esa revisión pertenece a una etapa posterior autorizada; no justifica ampliar ahora la red.
+
+### 4. Carga DEMO y recuperación real
+Agregar temporalmente SEED_EMAIL y SEED_PASSWORD de la cuenta autorizada en .env.local. Ejecutar, cuando existan proyectos y permisos:
+
+```powershell
+npm.cmd run seed
+npm.cmd run verify:cloud
+npm.cmd run dev
+```
+
+El seed usa IDs estables y datos ficticios. Objetivos: 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones. SQL usa upsert; MongoDB usa $setOnInsert. Reejecutarlo restablece equipos/laboratorios DEMO, conserva documentos MongoDB ya existentes y no hace borrado masivo. Una carga parcial entre proveedores debe reintentarse; no hay todo-o-nada.
+
+verify:cloud consulta PostgreSQL y Atlas realmente, valida autorización, cuenta registros, comprueba referencias y validadores y devuelve solo un resumen sin credenciales. Detecta carga incompleta respecto a esos mínimos. No sustituye CRUD/RLS ni las pruebas de la interfaz. Retirar las credenciales de seed después.
+
+Estos comandos no se han ejecutado con servicios reales en esta sesión. Su código se comprobó sintácticamente; no se presentan como evidencia de persistencia.
+
+### 5. Evidencias a obtener después
+- Crear, consultar, editar y borrar un registro de prueba por entidad desde la aplicación.
+- Recuperarlo tras recargar y comprobar el resultado en la plataforma correspondiente.
+- Mostrar el vínculo UUID y el cambio visual por incidencias, incluida la existencia de varias activas.
+- Probar las restricciones de eliminación y el rechazo de escritura sin sesión o sin autorización.
+- Capturar tablas/RLS e índices/validadores sin mostrar claves ni URI.
+- Registrar resultados reales en VALIDACION.md antes de marcar cumplidos los criterios de nube.
