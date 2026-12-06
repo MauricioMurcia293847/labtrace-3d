@@ -1,0 +1,3 @@
+import { defineConfig } from '@playwright/test';
+// Ejecuta solo los componentes modificados; no compila otro servidor ni utiliza servicios reales.
+export default defineConfig({ testDir: './tests/browser', testMatch: ['scene.spec.ts', 'records.spec.ts'], workers: 1, retries: 0, reporter: [['list'], ['json', { outputFile: 'test-results/scene-results.json' }]], outputDir: 'test-results/scene-artifacts', use: { headless: true, channel: 'msedge', trace: 'off', screenshot: 'only-on-failure' }, webServer: { command: 'node node_modules/next/dist/bin/next dev tests/scene-app --hostname 127.0.0.1 --port 3101', url: 'http://127.0.0.1:3101', reuseExistingServer: false, timeout: 60000, env: { NEXT_TELEMETRY_DISABLED: '1' } } });
