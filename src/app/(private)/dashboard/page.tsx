@@ -1,0 +1,12 @@
+import Link from 'next/link';
+import {list} from '@/services/records';
+import {integrate} from '@/domain/integration.mjs';
+import {colors} from '@/domain/integration.mjs';
+export default async function Dashboard(){
+ const result=await Promise.all([list('laboratorios'),list('equipos'),list('incidencias')]).catch(()=>null);
+ if(!result)return <section className="page"><h1>Dashboard no disponible</h1><p className="error">No fue posible consultar ambas bases de datos. Los totales y estados no pueden calcularse.</p></section>;
+ const [labs,equipment,incidents]=result;
+ const integrated=integrate(equipment,incidents),open=incidents.filter(i=>i.estado!=='resuelta').length;
+ return <section className="page"><div className="page-heading"><div><p className="eyebrow">PANORAMA GENERAL</p><h1>El laboratorio, en perspectiva</h1><p>Información administrativa de Supabase e incidencias de MongoDB Atlas.</p></div><Link className="button" href="/explorador">Abrir explorador 3D →</Link></div><div className="stats">{[['Laboratorios',labs.length],['Equipos registrados',equipment.length],['Incidencias activas',open],['Incidencias resueltas',incidents.length-open]].map(([name,count])=><article className="record-card" key={name}><p>{name}</p><strong>{count}</strong></article>)}</div><div className="dashboard-grid"><article className="record-card"><h2>Estado de los equipos</h2>{Object.entries(colors).map(([name,color])=><div className="distribution" key={name}><span><i style={{background:color}}/>{name.replaceAll('_',' ')}</span><b>{integrated.filter(e=>e.estado_visual===name).length}</b></div>)}</article><article className="record-card"><h2>Incidencias por categoría</h2>{['Hardware','Software','Redes','Periféricos','Otros'].map(category=><div className="distribution" key={category}><span>{category}</span><b>{incidents.filter(i=>i.categoria===category).length}</b></div>)}</article><article className="record-card"><h2>Actividad reciente</h2>{incidents.slice(0,8).map(i=><div className="activity" key={String(i._id)}><b>{String(i.titulo)}</b><p>{String(i.estado).replaceAll('_',' ')} · {new Date(String(i.updated_at)).toLocaleString('es-MX',{timeZone:'America/Ojinaga'})}</p></div>)}{!incidents.length&&<p>Aún no hay incidencias.</p>}</article></div><p className="footnote">Vista limitada a 1,000 registros por entidad en esta versión académica.</p></section>;
+
+}
