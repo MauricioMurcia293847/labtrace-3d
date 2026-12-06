@@ -1,0 +1,65 @@
+{
+  "fecha": "2026-12-06T22:36:17.283Z",
+  "origen": "Diagnostico independiente, servicios reales, solo lectura",
+  "supabase": {
+    "auth_https_disponible": true,
+    "http": 200,
+    "login_demo_verificado": false
+  },
+  "mongodb": {
+    "configuracion": {
+      "formato_valido": true,
+      "usuario_aplicacion_correcto": true,
+      "base_correcta": true,
+      "codificacion_credenciales_valida": true,
+      "doble_codificacion_posible": false,
+      "tls_seguro": true,
+      "driver_acepta_uri": true
+    },
+    "dns_srv_correcto": true,
+    "nodos_srv": 3,
+    "nodos": [
+      {
+        "nodo": 1,
+        "tcp": {
+          "ok": true
+        },
+        "tls": {
+          "ok": true,
+          "certificado_valido": true,
+          "protocolo": "TLSv1.3"
+        }
+      },
+      {
+        "nodo": 2,
+        "tcp": {
+          "ok": true
+        },
+        "tls": {
+          "ok": true,
+          "certificado_valido": true,
+          "protocolo": "TLSv1.3"
+        }
+      },
+      {
+        "nodo": 3,
+        "tcp": {
+          "ok": true
+        },
+        "tls": {
+          "ok": true,
+          "certificado_valido": true,
+          "protocolo": "TLSv1.3"
+        }
+      }
+    ],
+    "autenticacion": "correcta",
+    "password_nueva_verificada": true,
+    "ping": true,
+    "conteos": {
+      "incidencias": 7,
+      "soluciones": 3
+    },
+    "lecturas_verificadas": true
+  }
+}

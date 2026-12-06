@@ -1,0 +1,14 @@
+# Keep local secrets, build output and academic evidence out of deployment uploads.
+.git/
+.env*
+.next*/
+.npm-cache/
+node_modules/
+test-results/
+playwright-report/
+coverage/
+docs/
+tests/
+scripts/
+supabase/
+*.tsbuildinfo

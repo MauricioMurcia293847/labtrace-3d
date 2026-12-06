@@ -154,3 +154,47 @@ Referencias oficiales: [Supabase: cierre de sesiones y vigencia de JWT](https://
 5. Guardar una captura de esas columnas o exportar el resultado sin credenciales y comunicar el resumen para incorporarlo al informe.
 
 El agente no ha ejecutado esta consulta administrativa remota. Esta confirmación estructural permanece pendiente; no se confunde con las pruebas funcionales reales ya exitosas.
+
+## Rotación local segura de la cuenta DEMO
+
+La rotación está desacoplada de MongoDB. Solo necesita NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY de .env.local; no requiere clave administrativa, variables temporales ni conexión a Atlas.
+
+```powershell
+Set-Location -LiteralPath 'C:\dev\universidad\labtrace'
+node .\scripts\rotate-demo-password.mjs
+```
+
+Introducir la contraseña actual, la nueva y su repetición en las entradas ocultas. Conservar la nueva en el gestor seguro. No usar argumentos, tuberías, variables de entorno, historial ni chat para las contraseñas. No ejecutar con depuración o captura de solicitudes. Ctrl+C cancela la entrada y restaura la terminal. Las cadenas permanecen temporalmente en memoria administrada; no se promete borrado físico inmediato.
+
+El script inicia sesión con signInWithPassword, verifica correo/UUID y es_autorizado, y cambia solo la contraseña con updateUser({password,current_password}). Después comprueba la misma identidad/autorización con la nueva clave, solicita signOut({scope:'global'}), verifica el rechazo de dos refresh tokens anteriores y exige invalid_credentials al probar una vez la contraseña anterior. Los JWT emitidos pueden seguir vigentes hasta expirar. No cambia correo, autorización ni registros de negocio.
+
+Los conteos de laboratorios/equipos se consultan DESPUÉS y son independientes del cambio. Se informa rotacion_completada y validacion_completada para las comprobaciones Auth, y lecturas_supabase_completadas/conteos_supabase para las lecturas. Un fallo de lectura no deshace ni impide la rotación. Salida 0: Auth, limpieza y lecturas verificadas; 1: Auth o limpieza incompletos; 2: rotación verificada pero lectura pendiente. Atlas nunca se importa, configura ni consulta en este script.
+
+El resumen seguro se guarda en test-results/demo-password-rotation.json, excluido de Git. Antes de enviar el cambio se persiste cambio_estado=resultado_desconocido; tras éxito, aceptado. Si hay timeout o interrupción posterior a introducir las claves, no asumir que el servidor no aplicó el cambio. Para verificar una contraseña nueva ya aplicada sin volver a cambiarla:
+
+```powershell
+node .\scripts\rotate-demo-password.mjs --verify-only
+```
+
+Introducir la contraseña anterior y la nueva ya aplicada. Si Supabase exige nonce, reautenticación, MFA o CAPTCHA, se registra etapa/código permitido y se detiene. No se deshabilitan protecciones, no se envía recuperación al correo ficticio ni se recrea el usuario. Un cambio aceptado no se revierte automáticamente.
+
+## Diagnóstico independiente de ambas conexiones
+
+```powershell
+node .\scripts\check-connections.mjs
+```
+
+No pide contraseñas ni modifica .env.local o las bases. Comprueba salud pública HTTPS de Supabase (no equivale a login DEMO), estructura de URI, percent encoding de credenciales, posible doble codificación, usuario/base académicos, DNS SRV, TCP, TLS con certificados verificados y, solo si TLS funciona, autenticación MongoDB, ping y conteos de incidencias/soluciones. También prueba TLS 1.2 cuando falla la negociación predeterminada. No imprime URI, contraseñas, hosts, tokens ni mensajes completos de los proveedores. Guarda el resultado real en docs/evidencias/conexiones-seguridad.json; salida 1 significa diagnóstico incompleto, no que la contraseña haya sido rechazada.
+
+Resultado actual tras autorizar la nueva IP: URI/codificación válidas sin indicios de doble codificación, DNS/TCP correctos y TLS 1.3 con certificado válido en los tres nodos. Atlas responde ahora con código 8000 de autenticación rechazada; se confirmó también con authSource=admin solo en memoria, sin modificar .env.local. No se alcanzaron ping ni conteos. La URI válida sintácticamente no demuestra que contenga la contraseña vigente. Falta sincronizar MONGODB_URI con la contraseña ACTUAL de labtrace_app, codificada una sola vez; no es necesario solicitar otra rotación ni ampliar la red. El script nunca imprime estos valores.
+Fuentes: [cambio de usuario](https://supabase.com/docs/reference/javascript/auth-updateuser), [current_password y reautenticación](https://supabase.com/docs/guides/auth/password-security), [cierre global y JWT](https://supabase.com/docs/reference/javascript/auth-signout), [diagnóstico Atlas](https://www.mongodb.com/docs/atlas/troubleshoot-connection/), [IP access list](https://www.mongodb.com/docs/atlas/security/add-ip-address-to-list/).
+
+## Demostración y preparación de publicación
+
+La rotación DEMO ya está verificada (resumen local: UUID/autorización, rechazo de clave anterior y conteos SQL 2/40). Tras recuperar la autenticación de Atlas, reiniciar Next.js para descartar el pool anterior con npm.cmd run dev, abrir http://localhost:3000 e iniciar sesión con la nueva clave. Verificar dashboard, explorador y expediente con los registros existentes; no repetir seed ni crear fixtures. La demostración completa queda pendiente mientras Atlas no responda.
+
+Preparación local: package-lock.json y Node 24 ya fijan la instalación; .gitignore excluye entorno/resultados, y .vercelignore excluye secretos, evidencias, pruebas y herramientas locales del futuro upload. El código y evidencias académicas permanecen disponibles para el futuro repositorio. No se creó remoto ni proyecto externo, ni se ejecutaron push, importación o despliegue.
+
+Cuando se autorice publicar: revisar diff y auditoría de secretos; crear el repositorio académico con nombre/visibilidad autorizados y publicar solo el contenido revisado. En Vercel seleccionar raíz labtrace si se publica el workspace completo, o raíz del repositorio si se publica solo LabTrace; framework Next.js, Node 24.x, instalación npm ci y compilación npm run build. Configurar directamente las cuatro variables normales para los entornos autorizados antes de compilar; NEXT_PUBLIC_* se incorpora al cliente durante build, MONGODB_* queda en servidor. No incluir contraseñas DEMO, SEED/RLS_TEST ni claves administrativas.
+
+Antes de desplegar debe resolverse el acceso de salida de Vercel a Atlas manteniendo una lista de red restringida. No sustituirlo por acceso universal. Las opciones de salida fija pueden requerir un plan de pago: no se habilitan ni contratan bajo el alcance actual. Dejar ese requisito pendiente de una solución aprobada sin cargos. Fuentes: [Node en Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [.vercelignore](https://vercel.com/docs/deployments/vercel-ignore), [conectividad de salida](https://vercel.com/changelog/static-ips-are-now-available-for-more-secure-connectivity).

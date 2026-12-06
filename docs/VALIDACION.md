@@ -157,3 +157,27 @@ La evidencia rls-no-autorizado.json confirma sesión válida sin autorización, 
 La integración real queda cerrada en sus cuatro escenarios funcionales y de seguridad. La confirmación administrativa del resumen estructural 46/46/true y la autorización de publicación/despliegue siguen pendientes. No se eliminaron cuentas ni se rotaron contraseñas durante esta sesión: se documentó el procedimiento para hacerlo antes de un despliegue autorizado.
 
 La segunda cuenta puede eliminarse ahora; conservar la cuenta DEMO autorizada. Se pueden retirar SEED_EMAIL/SEED_PASSWORD y RLS_TEST_EMAIL/RLS_TEST_PASSWORD de .env.local. Las cuatro variables de conexión normales deben permanecer. El detalle de rotación y del resumen SQL está al final de BASES_DE_DATOS.md.
+
+## Cierre de seguridad y corrección de login: estado vigente (2026-12-06)
+
+Confirmado por el responsable: SQL 46/46/todas_correctas=true, eliminación de la cuenta RLS temporal y sus cuatro variables, rotación de labtrace_app/actualización de URI y autorización de la nueva IP. La rotación DEMO fue exitosa. El resumen local del 2026-12-06T22:01:18.171Z confirma nueva contraseña, UUID/autorización conservados, rechazo de la anterior, limpieza de sesiones y conteos Supabase 2 laboratorios/40 equipos. No se publican contraseñas ni tokens del resumen.
+
+Se corrigió la inconsistencia del login: el frontend elimina minLength=8 y conserva input password obligatorio; el backend usa loginSchema con contraseña string no vacía, sin límite de creación de contraseña ni trim. Supabase Auth comprueba las credenciales existentes. Se conservan validación de correo/tipos/campos, límite global del cuerpo HTTP, comprobación de origen, cookies, autenticación, autorización mediante es_autorizado y RLS. No se cambiaron contraseñas, usuarios ni políticas de seguridad durante esta corrección.
+
+| Verificación específica | Resultado |
+|---|---|
+| Validación login y errores Auth | 5/5 pruebas pasan: longitudes existentes incluida seis, preservación exacta de espacios, entradas inválidas y clasificación de errores |
+| Diagnóstico de autenticación Atlas | 1 prueba específica pasa; distingue código 8000 de alerta TLS |
+| Lint de archivos afectados | Pasa |
+| Compilación actualizada | npm run build pasa, incluida comprobación TypeScript |
+| Formulario real en Edge headless | Envía seis caracteres sintéticos sin alterarlos; respuesta UI simulada para evitar credenciales reales |
+| Aplicación de demostración | localhost:3000/login responde 200 con el campo password actualizado, sin minlength; se conservó el proceso LabTrace existente |
+| API real y Supabase | Una credencial sintética incorrecta de seis caracteres llega a Auth y devuelve 401; contraseña vacía devuelve 400; API privada anónima devuelve 401 |
+| Supabase real | Auth HTTPS 200; login DEMO y conteos 2/40 respaldados por el resumen previo de rotación, sin repetir ese login |
+| Atlas real | DNS/TCP y TLS 1.3 con certificados válidos en los tres nodos; código 8000 de autenticación rechazada, también con authSource=admin explícito; ping/conteos pendientes |
+
+Evidencia: [login-validacion.json](evidencias/login-validacion.json) y [conexiones-seguridad.json](evidencias/conexiones-seguridad.json). La primera comprobación del navegador necesitó corregir selectores del propio ensayo para evitar codificación de terminal y el anuncio accesible adicional de Next.js; la ejecución final pasó. No hubo cambios de producto derivados de esos selectores.
+
+No se repitieron la suite completa, CRUD, RLS ni pruebas 3D previamente aprobadas. Se compiló una vez porque cambiaron frontend/backend. La demostración integral sigue limitada por las credenciales de conexión Atlas: debe sincronizarse MONGODB_URI con la contraseña vigente de labtrace_app, sin volver a rotarla. No se deshabilitaron TLS, confirmaciones o RLS. Los conteos MongoDB históricos 6/3 no se presentan como lecturas actuales.
+
+Los comandos de conexión, arranque y preparación de publicación permanecen en [BASES_DE_DATOS.md](BASES_DE_DATOS.md#demostración-y-preparación-de-publicación). No se creó remoto ni se publicaron recursos en GitHub/Vercel. No hubo cargos, cambios de ACL o configuraciones globales.

@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-06T22:12:45.817Z",
+  "formulario_envia_seis_caracteres_sin_alterar": true,
+  "respuesta_ui_simulada": true,
+  "api_delega_seis_caracteres_a_supabase_real": true,
+  "credencial_sintetica_incorrecta_http": 401,
+  "password_vacia_http": 400,
+  "api_sin_sesion_http": 401,
+  "login_demo_real_no_repetido": true
+}

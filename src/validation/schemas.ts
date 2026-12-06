@@ -1,4 +1,6 @@
 import {z} from 'zod';
+// Login accepts existing credentials; password policy belongs to Supabase Auth.
+export const loginSchema=z.object({email:z.email().max(254),password:z.string().min(1)}).strict();
 const text=z.string().trim().min(1).max(200), description=z.string().trim().max(10000);
 export const uuid=z.uuid().transform(value=>value.toLowerCase()),objectId=z.string().regex(/^[a-f\d]{24}$/i).transform(value=>value.toLowerCase());
 export const categories=['Hardware','Software','Redes','Periféricos','Otros'] as const;
