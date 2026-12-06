@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-12-06T04:10:22.665Z",
+  "archivo_existe": true,
+  "variables": {
+    "MONGODB_DB": "ausente",
+    "MONGODB_URI": "ausente",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "presente_no_vacia",
+    "NEXT_PUBLIC_SUPABASE_URL": "presente_no_vacia",
+    "SEED_EMAIL": "ausente",
+    "SEED_PASSWORD": "ausente"
+  },
+  "excluido_git": true,
+  "versionado": false,
+  "url_https_supabase": true,
+  "clave_publicable_formato": true,
+  "consultas": [
+    {
+      "endpoint": "/auth/v1/health",
+      "http": 200
+    },
+    {
+      "endpoint": "/auth/v1/settings",
+      "http": 200,
+      "registro_publico_desactivado": false,
+      "proveedor_email": true
+    },
+    {
+      "endpoint": "/rest/v1/laboratorios",
+      "http": 404,
+      "codigo": "PGRST205"
+    },
+    {
+      "endpoint": "/rest/v1/equipos",
+      "http": 404,
+      "codigo": "PGRST205"
+    }
+  ]
+}

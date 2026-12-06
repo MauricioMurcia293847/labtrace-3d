@@ -1,9 +1,12 @@
+-- LabTrace: aplicar completo en SQL Editor, rol postgres, solo en el proyecto nuevo.
+-- Grants explícitos compatibles con Data API sin exposición automática de tablas.
 begin;
+grant usage on schema public to authenticated;
 create table if not exists public.cuentas_autorizadas (
  usuario_id uuid primary key references auth.users(id) on delete cascade
 );
 alter table public.cuentas_autorizadas enable row level security;
-revoke all on public.cuentas_autorizadas from anon, authenticated;
+revoke all on public.cuentas_autorizadas from public, anon, authenticated;
 create or replace function public.es_autorizado() returns boolean
 language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.cuentas_autorizadas where usuario_id=(select auth.uid()));
@@ -42,18 +45,20 @@ create index if not exists equipos_laboratorio_idx on public.equipos(laboratorio
 create index if not exists equipos_estado_idx on public.equipos(estado_base);
 create or replace function public.actualizar_fecha() returns trigger language plpgsql set search_path='' as $$
 begin new.updated_at=now();return new;end;$$;
+revoke all on function public.actualizar_fecha() from public,anon,authenticated;
 drop trigger if exists laboratorios_updated on public.laboratorios;
 create trigger laboratorios_updated before update on public.laboratorios for each row execute function public.actualizar_fecha();
 drop trigger if exists equipos_updated on public.equipos;
 create trigger equipos_updated before update on public.equipos for each row execute function public.actualizar_fecha();
 alter table public.laboratorios enable row level security;
 alter table public.equipos enable row level security;
-revoke all on public.laboratorios,public.equipos from anon;
+revoke all on public.laboratorios,public.equipos from public,anon,authenticated;
 grant select,insert,update,delete on public.laboratorios,public.equipos to authenticated;
 drop policy if exists acceso_autorizado on public.laboratorios;
 create policy acceso_autorizado on public.laboratorios for all to authenticated using ((select public.es_autorizado())) with check ((select public.es_autorizado()));
 drop policy if exists acceso_autorizado on public.equipos;
 create policy acceso_autorizado on public.equipos for all to authenticated using ((select public.es_autorizado())) with check ((select public.es_autorizado()));
+notify pgrst, 'reload schema';
 commit;
 -- Tras crear una cuenta de demostración manualmente en Auth:
 -- insert into public.cuentas_autorizadas(usuario_id) values ('UUID-DE-AUTH') on conflict do nothing;

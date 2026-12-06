@@ -1,3 +1,3 @@
 import type {NextConfig} from 'next';
-const config:NextConfig={transpilePackages:['three'],poweredByHeader:false,async headers(){return [{source:'/:path*',headers:[{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Frame-Options',value:'DENY'}]}];}};
+const config:NextConfig={distDir:process.env.LABTRACE_TEST_BUILD==='1'?'.next-browser-tests':'.next',transpilePackages:['three'],poweredByHeader:false,async headers(){return [{source:'/:path*',headers:[{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Frame-Options',value:'DENY'}]}];}};
 export default config;

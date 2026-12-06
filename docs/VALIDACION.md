@@ -85,7 +85,7 @@ Resultados detallados regenerables: test-results/browser-results.json y artefact
 | Repositorio y despliegue | Git local con commit | GitHub/Vercel aplazados expresamente |
 
 ## 7. Supabase y Atlas
-No se crearon ni reutilizaron servicios, credenciales o recursos. No existe .env.local configurado. Las colecciones/tablas aún no se han confirmado en nube. El seed propone 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones; son objetivos de carga, no conteos observados.
+El responsable creó el proyecto independiente Supabase y configuró sus variables en .env.local; se verificó conectividad HTTP real. No se reutilizaron servicios, credenciales o recursos anteriores. Atlas sigue ausente. Las colecciones/tablas aún no se han confirmado en nube. El seed propone 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones; son objetivos de carga, no conteos observados.
 
 La guía detallada está en BASES_DE_DATOS.md. verify:cloud está preparado para recuperar datos reales, revisar conteos, referencias y presencia de validadores sin modificar documentos.
 
@@ -109,7 +109,7 @@ Pendientes/límites:
 - ESLint 9 notificó fin de soporte durante instalación; sin vulnerabilidades notificadas por npm entonces. Las pruebas funcionan con la versión fijada.
 
 ## 10. Acciones humanas indispensables
-1. Autenticar cuentas académicas y crear proyectos NUEVOS gratuitos de Supabase y Atlas siguiendo BASES_DE_DATOS.md. Si falta capacidad gratuita, detener esa creación sin contratar ni modificar otros proyectos.
+1. Aplicar la migración en el Supabase nuevo ya creado y preparar Atlas nuevo gratuito siguiendo BASES_DE_DATOS.md. Si falta capacidad gratuita, detener esa creación sin contratar ni modificar otros proyectos.
 2. Crear/autorizar la cuenta de demostración e introducir las variables en .env.local directamente. No enviar credenciales por chat.
 3. Cuando se autorice una etapa de publicación: indicar cuenta académica GitHub y autenticar Vercel. Por ahora esa etapa está aplazada.
 4. Autorizar separadamente una excepción de red amplia Atlas SOLO si se demuestra necesaria; no se ha aplicado ninguna.
@@ -120,3 +120,21 @@ Los scripts, pruebas y operaciones restantes pueden retomarse autónomamente cua
 Desde el proyecto: npm ci, configurar .env.local, aplicar SQL y validadores, cargar DEMO, ejecutar verify:cloud y npm run dev. Para evaluar el estado local: npm test, npm run typecheck, npm run lint, npm run build y npm run test:browser.
 
 Después de configurar nube: probar crear/consultar/editar/eliminar cada entidad; referencias inválidas; laboratorios con equipos; equipos con incidencias; incidencias con soluciones; dos incidencias activas en un equipo; resolver una y conservar rojo; mantenimiento administrativo tras resolver; salir de sesión y rechazar escritura; cuenta no autorizada; recargar y confirmar recuperación; desconectar cada fuente y comprobar error sin verde falso. Guardar evidencia real de cada operación antes de declarar cumplimiento completo.
+
+## Actualización: Supabase conectado, migración pendiente
+Se creó LabTrace por el responsable (Free/Healthy/us-east-1 declarados por él). Verificado desde este entorno:
+- .env.local presente; variables Supabase coinciden en nombre con .env.example, no vacías y con formato HTTPS/clave publicable. No se mostraron valores.
+- Exclusión de Git confirmada y archivo no versionado. Las variables Atlas/DEMO faltan, de acuerdo con la etapa actual.
+- Auth health HTTP 200; settings HTTP 200, Email habilitado y registro público aún permitido.
+- Tablas en consulta anónima: HTTP 404/PGRST205. No visibles en la API para ese rol; no permite afirmar por sí solo si existen.
+- Evidencia saneada: [supabase-conectividad.json](evidencias/supabase-conectividad.json).
+
+001_labtrace.sql revisada y reforzada: USAGE explícito del esquema para authenticated, revocación de privilegios heredados de PUBLIC/anon/authenticated sobre las tablas, CRUD mínimo, tabla de autorización cerrada, ejecución de RPC acotada, función de trigger no expuesta y notificación de recarga PostgREST. Se preservan RLS, restricciones, índices y políticas.
+
+Preparados supabase/checks/001_verify_labtrace.sql (catálogos/permisos) y 002_authorize_demo.sql (alta autorizada con UUID y correo confirmado). NO aplicados remotamente. SQL Editor es la intervención necesaria, usando la sesión administrativa del panel sin incorporar secretos privilegiados a la aplicación.
+
+Se añadieron check:supabase y verify:supabase. El primero se ejecutó realmente; el segundo espera la cuenta DEMO. No se ha probado login autenticado ni CRUD/persistencia todavía.
+
+Regresión ejecutada tras los cambios: 31 pruebas unitarias, 12 de navegador, lint, tipos y compilación pasan. El navegador usa una compilación independiente .next-browser-tests con variables vacías desde build, por lo que no utiliza el Supabase real ni sustituye la compilación normal. Esto evita que los valores NEXT_PUBLIC integrados al compilar alteren las pruebas sin servicios.
+
+Acciones humanas vigentes: aplicar SQL definitivo y comprobación, desactivar registro público, crear/confirmar y autorizar la cuenta DEMO, introducir sus credenciales temporalmente en .env.local. Instrucciones y rutas exactas en BASES_DE_DATOS.md, sección «Estado verificado de Supabase y aplicación por SQL Editor». MongoDB Atlas, GitHub y Vercel continúan pendientes.

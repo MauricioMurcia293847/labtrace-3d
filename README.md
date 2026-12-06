@@ -6,7 +6,7 @@ UNIA-001 · Versión objetivo 1.0.0 · Proyecto académico de Mauricio Antonio M
 Plataforma para representar laboratorios en 3D, administrar computadoras, registrar incidencias y conservar soluciones técnicas. La representación utiliza registros administrativos; no es telemetría ni un gemelo digital completo.
 
 ## Estado
-Implementación local compilada y probada parcialmente. Pasan 31 pruebas unitarias/de validación y 12 de navegador. El motor real WebGL se probó con datos sintéticos aislados. **Todavía faltan los proyectos nuevos de Supabase y Atlas, las pruebas de CRUD/persistencia real y la validación de sesiones y RLS en nube.** GitHub y Vercel quedan expresamente aplazados por el responsable académico.
+Implementación local compilada y probada parcialmente. Pasan 31 pruebas unitarias/de validación y 12 de navegador. El motor real WebGL se probó con datos sintéticos aislados. **Supabase nuevo ya responde por HTTPS; faltan aplicar su SQL y configurar Auth, crear Atlas y verificar CRUD/persistencia, sesiones y RLS reales.** GitHub y Vercel quedan expresamente aplazados por el responsable académico.
 
 [Informe y matriz de validación](docs/VALIDACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Modelo y configuración de las bases](docs/BASES_DE_DATOS.md).
 
@@ -62,7 +62,7 @@ npm.cmd run test:browser
 npm.cmd run audit:secrets
 ```
 
-Las pruebas de navegador requieren Microsoft Edge instalado. Ejecutan la app compilada en 127.0.0.1:3100 sin configuración de servicios, y una aplicación de prueba aislada en 3101 que importa el motor original. Los datos sintéticos y el acceso sin autenticación de esa aplicación pertenecen SOLO a tests/scene-app; esa ruta no existe en la app de producción. No utilizan perfiles personales de navegador. Deben estar libres ambos puertos.
+Las pruebas de navegador requieren Microsoft Edge instalado. Compilan y ejecutan la app en .next-browser-tests, con variables de servicios vacías desde la compilación, en 127.0.0.1:3100, y una aplicación de prueba aislada en 3101 que importa el motor original. Los datos sintéticos y el acceso sin autenticación de esa aplicación pertenecen SOLO a tests/scene-app; esa ruta no existe en la app de producción. No utilizan perfiles personales de navegador. Deben estar libres ambos puertos.
 
 El informe JSON se genera en test-results/browser-results.json. Las dos capturas seleccionadas están en docs/evidencias. La prueba que desactiva WebGL genera deliberadamente un mensaje de error del renderer; su resultado esperado es mostrar la alternativa.
 
@@ -88,3 +88,5 @@ PostgreSQL impide borrar laboratorios con equipos. El servicio comprueba inciden
 El repositorio local tiene commits. Las operaciones autorizadas requirieron confianza Git limitada al directorio para cada comando debido al propietario original del sandbox. No se modificó safe.directory global ni ninguna ACL.
 
 Antes de publicar, cuando se autorice: volver a revisar secretos e historial, confirmar cuenta académica, comprobar límites gratuitos vigentes, configurar variables y validar la red Vercel–Atlas. Cualquier excepción de red amplia requiere autorización separada. No se han contratado recursos ni realizado despliegues.
+
+Supabase: diagnóstico de conexión sin mostrar valores con npm.cmd run check:supabase. Tras crear y autorizar la cuenta DEMO, npm.cmd run verify:supabase comprueba sesión y lecturas sin depender de Atlas. Ver la guía de SQL Editor al final de BASES_DE_DATOS.md.

@@ -33,10 +33,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next-browser-tests/types/**/*.ts",
+    ".next-browser-tests/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "tests/scene-app/.next"
+    "tests/scene-app/.next",
+    ".next-browser-tests"
   ]
 }

@@ -56,7 +56,7 @@ Antes de crear incidencia se verifica equipo existente; el equipo de una inciden
 **Las comprobaciones entre proveedores no son claves foráneas ni transacciones distribuidas.** Hay una ventana de concurrencia entre comprobar y escribir. Acceso SQL directo autorizado también puede eludir comprobaciones MongoDB. No se promete atomicidad entre PostgreSQL y MongoDB ni se implementa conciliación distribuida en el MVP.
 
 ## Configuración de los proyectos nuevos
-Estado actual: proyectos y credenciales ausentes. Los pasos de plataforma requieren cuenta académica/autenticación. No se utilizarán recursos anteriores ni empresariales.
+Estado actual: Supabase creado por el responsable y conectividad comprobada; migración y Auth pendientes. Atlas aún no configurado. Los pasos de plataforma requieren cuenta académica/autenticación. No se utilizarán recursos anteriores ni empresariales.
 
 ### 1. Preparar variables locales
 Crear .env.local a partir de .env.example solamente si no existe. Completarlo directamente en el editor; no pegar secretos en chat ni capturas. Node/Next lo cargan localmente. Mantener MONGODB_DB=labtrace.
@@ -120,3 +120,34 @@ Estos comandos no se han ejecutado con servicios reales en esta sesión. Su cód
 - Probar las restricciones de eliminación y el rechazo de escritura sin sesión o sin autorización.
 - Capturar tablas/RLS e índices/validadores sin mostrar claves ni URI.
 - Registrar resultados reales en VALIDACION.md antes de marcar cumplidos los criterios de nube.
+
+### Estado verificado de Supabase y aplicación por SQL Editor
+El responsable creó LabTrace (Free, Healthy, us-east-1; datos de plataforma declarados por él). Se verificó realmente HTTPS: Auth health y settings devolvieron 200, con la clave publicable del archivo local. .env.local existe, está ignorado y no versionado. Las dos variables Supabase están presentes y no vacías. MongoDB y las credenciales DEMO aún no están configurados; esas variables faltantes son pendientes esperados.
+
+El registro público está actualmente habilitado; debe deshabilitarse. Las consultas anónimas a laboratorios/equipos devolvieron 404/PGRST205: no son visibles para ese rol en la caché de la Data API. Esto NO prueba que las tablas no existan; para distinguirlo se necesita SQL Editor o una sesión autorizada.
+
+**Método recomendado:** SQL Editor del proyecto LabTrace, con el rol postgres ofrecido por el panel. No añadir contraseñas PostgreSQL, access tokens de gestión ni service_role a la app. No crear una función RPC para ejecutar SQL arbitrario.
+
+Pasos humanos mínimos:
+1. Abrir el proyecto académico NUEVO LabTrace → SQL Editor → New query; comprobar el proyecto seleccionado.
+2. Abrir el archivo local definitivo `C:\dev\universidad\labtrace\supabase\migrations\001_labtrace.sql`, copiar TODO su contenido y ejecutar Run. Incluye una transacción. No quitar RLS ni activar exposición automática global.
+3. Ejecutar después `C:\dev\universidad\labtrace\supabase\checks\001_verify_labtrace.sql`. Todas las filas deben mostrar cumple=true. Si hay error, conservar el mensaje sin claves y no declarar aplicada la migración. Las comprobaciones consultan RLS, grants efectivos, políticas, FK, unicidad, índices y triggers; no modifican registros.
+4. En Authentication → configuración de acceso/Sign In & Providers, desactivar Allow new users to sign up; mantener Email habilitado. En URL Configuration usar Site URL http://localhost:3000.
+5. En Authentication → Users → Add user/Create user, crear UNA cuenta DEMO con correo bajo tu control y contraseña fuerte guardada directamente en un gestor/local. Si el panel ofrece Auto Confirm User, confirmar solo esa cuenta; no desactivar globalmente la confirmación de correo.
+6. Copiar su User UID. Abrir `C:\dev\universidad\labtrace\supabase\checks\002_authorize_demo.sql`, sustituir el UUID cero por ese UID SOLO en la consulta del panel y ejecutar. El script exige una cuenta existente con correo confirmado; sin sustituir el marcador falla sin autorizar a nadie. No editar auth.users directamente ni guardar contraseñas en SQL.
+7. Introducir temporalmente SEED_EMAIL y SEED_PASSWORD en .env.local para permitir verificar la sesión. No enviarlas al chat. Ya no se necesita ninguna otra acción manual de terminal: se podrá ejecutar `npm.cmd run verify:supabase` con las herramientas.
+
+`npm.cmd run check:supabase -- --save` repite el diagnóstico de solo lectura y guarda un informe sin URL, claves, token o correo en docs/evidencias/supabase-conectividad.json. `verify:supabase` permite comprobar login, es_autorizado y lecturas de ambas tablas sin depender de MongoDB. Está preparado pero NO se ha ejecutado con una cuenta real.
+
+El permiso explícito relevante es:
+```sql
+grant usage on schema public to authenticated;
+grant select,insert,update,delete on public.laboratorios,public.equipos to authenticated;
+grant execute on function public.es_autorizado() to authenticated;
+```
+
+La migración revoca permisos anteriores de PUBLIC/anon/authenticated sobre estas tablas antes de conceder únicamente el CRUD previsto. No concede TRUNCATE, privilegios administrativos ni acceso a cuentas_autorizadas. Como las PK usan UUID, no hacen falta grants sobre secuencias. No se cambian privilegios por defecto del esquema ni opciones globales de exposición.
+
+Referencias oficiales consultadas: [grants y seguridad de Data API](https://supabase.com/docs/guides/api/securing-your-api), [cambio de exposición automática de tablas](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically), [configuración de Auth](https://supabase.com/docs/guides/auth/general-configuration).
+
+**Límite de esta revisión:** el SQL se revisó localmente, pero no se aplicó ni se ejecutaron sus comprobaciones de catálogo en PostgreSQL. La conectividad HTTP no acredita CRUD, RLS efectiva ni persistencia. Atlas, GitHub y Vercel siguen pendientes.
