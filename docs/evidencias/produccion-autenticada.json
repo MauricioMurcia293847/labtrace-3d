@@ -1,0 +1,23 @@
+{
+  "fecha": "2026-12-07T01:00:37.150Z",
+  "url_produccion": "https://labtrace-3d.vercel.app",
+  "origen": "Produccion Vercel; autenticacion humana; solo lectura",
+  "verificacion_completada": true,
+  "comprobaciones": {
+    "login": true,
+    "api_autenticadas": true,
+    "dashboard": true,
+    "webgl": true,
+    "explorador": true,
+    "seleccion_equipo": true,
+    "incidencias": true,
+    "soluciones": true
+  },
+  "conteos": {
+    "laboratorios": 2,
+    "equipos": 40,
+    "incidencias": 7,
+    "soluciones": 3
+  },
+  "nuevas_capturas": false
+}

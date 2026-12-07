@@ -155,4 +155,12 @@ Durante el despliegue, las operaciones dependientes de MongoDB devolvieron 503; 
 
 La comprobación pública verificó login HTTP 200, redirección de páginas privadas al login y rechazo HTTP 401 de las API sin sesión. Evidencia: [produccion-publica.json](docs/evidencias/produccion-publica.json). Esto no demuestra por sí solo acceso autenticado a MongoDB desde Vercel.
 
-Para una comprobación autenticada breve de dashboard, explorador WebGL, selección, incidencias y soluciones: `node scripts/capture-demo.mjs --production-check`. Iniciar sesión solo en la ventana Edge de https://labtrace-3d.vercel.app; el recorrido restante es de solo lectura y no genera nuevas capturas ni conserva credenciales, cookies o tokens. Su resultado se guarda en docs/evidencias/produccion-autenticada.json; mientras no se ejecute, no se declara verificado ese recorrido en producción. Se reutilizan las capturas locales existentes, con su procedencia indicada.
+### Cierre técnico de producción
+
+La comprobación autenticada terminó correctamente el **7 de diciembre de 2026 a las 01:00:37.150 UTC**, con autenticación humana y recorrido automatizado de solo lectura. El [resultado real de producción](docs/evidencias/produccion-autenticada.json) registra las ocho comprobaciones aprobadas: **login, API autenticadas, dashboard, WebGL, explorador, selección de equipo, incidencias y soluciones**.
+
+Conteos observados desde producción: **2 laboratorios, 40 equipos, 7 incidencias y 3 soluciones**. No se crearon, editaron o eliminaron registros ni se generaron nuevas capturas. El JSON revisado contiene únicamente procedencia, fecha, indicadores y conteos, sin credenciales, tokens, cookies o sesiones. Las capturas existentes conservan su procedencia local y no se presentan como capturas nuevas de Vercel.
+
+La versión 1.0.0 queda técnicamente verificada con las pruebas previamente aprobadas (63 unitarias, 15 escenarios de navegador, cuatro de integración real y 46 comprobaciones SQL), publicación en GitHub y comprobación autenticada en producción. No se repitieron las pruebas anteriores para este cierre documental. Se mantiene la limitación operativa de la excepción temporal de Atlas y su vencimiento estimado indicado arriba; la redacción y entrega del documento universitario final utilizan la matriz y materiales consolidados en [VALIDACION.md](docs/VALIDACION.md).
+
+Para repetir la comprobación únicamente cuando sea necesario: `node scripts/capture-demo.mjs --production-check`; iniciar sesión solo en la ventana Edge de la URL oficial. El recorrido bloquea mutaciones y no conserva credenciales ni genera capturas nuevas.

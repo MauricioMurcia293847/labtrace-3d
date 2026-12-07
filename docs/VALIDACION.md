@@ -3,7 +3,7 @@ UNIA-001 — LabTrace 3D · Versión 1.0.0 aprobada · Estado vigente: GitHub y 
 Responsable académico: MauricioMurcia293847 · UTCJ · ITDMN11 · Base de Datos en la Nube.
 
 ## 1. Estado general
-**Aplicación publicada en [Vercel](https://labtrace-3d.vercel.app), con código en [GitHub](https://github.com/MauricioMurcia293847/labtrace-3d), rama main.** El responsable confirmó despliegue Hobby/Next.js, cuatro variables solo en Production, primer build de 42 segundos y autenticación Supabase operativa. La verificación independiente actual cubre disponibilidad y protección sin sesión; la lectura autenticada de todas las vistas en producción está preparada y pendiente de ejecución humana. Los datos son demostrativos persistidos en servicios reales, no datos operativos reales de UTCJ.
+**Aplicación publicada en [Vercel](https://labtrace-3d.vercel.app), con código en [GitHub](https://github.com/MauricioMurcia293847/labtrace-3d), rama main.** El responsable confirmó despliegue Hobby/Next.js, cuatro variables solo en Production, primer build de 42 segundos y autenticación Supabase operativa. La disponibilidad y protección sin sesión se comprobaron de forma independiente; el responsable ejecutó después la lectura autenticada productiva y se revisó su JSON real, con ocho comprobaciones aprobadas y conteos 2/40/7/3. Los datos son demostrativos persistidos en servicios reales, no datos operativos reales de UTCJ.
 
 Se conservaron arquitectura, diseño, RLS, TLS, SCRAM y privilegios limitados. El responsable habilitó una excepción temporal de red Atlas 0.0.0.0/0 por una semana durante la evaluación; no se modificó o extendió en esta actualización. Vence de forma estimada el 13 de diciembre de 2026, America/Ciudad_Juarez (UTC−7); hora exacta no verificada. No es una configuración permanente ni una restricción de IP de origen.
 
@@ -16,7 +16,7 @@ Se conservaron arquitectura, diseño, RLS, TLS, SCRAM y privilegios limitados. E
 | Atlas / incidencias | TLS, autenticación, validación e índices; CRUD | 6 |
 | Atlas / soluciones | TLS, autenticación, validación e índices; CRUD | 3 |
 
-Estos conteos corresponden al ensayo inicial, no al estado actual de producción. La captura local posterior registró 2/40/7/3 y la comprobación autenticada de producción obtendrá sus propios conteos sin modificar registros. Los conteos del ensayo se recuperaron con clientes nuevos después de limpiar los registros temporales. Cero equipos huérfanos en incidencias y cero soluciones con origen inexistente. Hay 4 índices por colección, incluido _id. Ambas colecciones tienen validación strict/error y rechazaron documentos inválidos con código 121.
+Estos conteos corresponden al ensayo inicial, no al estado actual de producción. La captura local posterior registró 2/40/7/3 y la comprobación autenticada de producción registró también 2/40/7/3, sin modificar registros. Los conteos del ensayo se recuperaron con clientes nuevos después de limpiar los registros temporales. Cero equipos huérfanos en incidencias y cero soluciones con origen inexistente. Hay 4 índices por colección, incluido _id. Ambas colecciones tienen validación strict/error y rechazaron documentos inválidos con código 121.
 
 La carga se ejecutó dos veces: se mantuvieron 2/40/6/3. La inicialización también se repitió con éxito con la cuenta de aplicación limitada a labtrace. No se necesitó una cuenta administrativa.
 
@@ -125,13 +125,13 @@ La matriz resume los criterios registrados en el proyecto; no atribuye una calif
 | Aplicación gráfica y organización modular | Cumplido | Código propio, build aprobado, 63 unitarias y 15 escenarios de navegador en ejecuciones separadas |
 | Dos tablas SQL, relación y restricciones | Cumplido | SQL versionado, CRUD/FK/unicidad ensayados; 46/46/todas_correctas=true confirmado por el responsable, sin simular exportación administrativa nueva |
 | Dos colecciones documentales | Cumplido | Incidencias/soluciones, validadores strict/error e índices; seguridad-nube.json y ensayos de CRUD reales |
-| Persistencia en ambas nubes | Verificada desde aplicación local | persistencia-nube.json, mejora-interfaz.json y recorrido humano; conteos históricos diferenciados; lectura autenticada nueva en producción pendiente |
+| Persistencia en ambas nubes | Verificada localmente y por lectura autenticada productiva | persistencia-nube.json, mejora-interfaz.json y produccion-autenticada.json; producción registró 2 laboratorios, 40 equipos, 7 incidencias y 3 soluciones, sin nuevas escrituras |
 | Integración SQL–MongoDB | Cumplido en ensayos aprobados | UUID canónico, expediente, cálculo de estados y cuatro escenarios de integración real; no se repite escritura contra producción |
-| Autenticación, autorización y RLS | Cumplido en ensayos; producción parcial verificada | Login Supabase productivo comunicado por el responsable; páginas 307 a login y API 401 comprobadas sin sesión; denegación RLS previa documentada |
-| Explorador WebGL, selección y cámara | Cumplido | Pruebas aisladas aprobadas, captura real local y alternativa accesible sin WebGL; comprobación productiva de lectura preparada |
+| Autenticación, autorización y RLS | Cumplido en ensayos y acceso productivo verificado | Login y API autenticadas aprobados en producción; páginas anónimas 307 y API 401 verificadas; denegación RLS previa documentada, sin repetir escrituras |
+| Explorador WebGL, selección y cámara | Cumplido | Cámara/alternativa accesible aprobadas en ensayos; WebGL, explorador y selección aprobados además en la comprobación autenticada productiva |
 | Gestión de incidencias y conocimiento | Cumplido | CRUD/restricciones probados, línea temporal, pasos numerados y capturas; registros actuales conservados |
 | GitHub público e historial | Cumplido | Repositorio oficial, main, README, configuración, comentarios y evidencias; secretos y exclusiones revisados |
-| Despliegue Vercel | Disponible públicamente | Login HTTP 200, páginas privadas redirigidas y API anónimas 401; estado Vercel success del commit previo; nuevo despliegue se comprueba tras el push |
+| Despliegue Vercel | Publicado y comprobado con y sin sesión | Login público 200, páginas 307, API anónimas 401 y ocho verificaciones autenticadas aprobadas; el estado automático del commit final se consulta tras el push |
 | Seguridad de red en producción | Excepción temporal documentada | 0.0.0.0/0 una semana; vencimiento estimado 13/12/2026 UTC−7, hora no verificada; cierre o conectividad acotada tras evaluación |
 | Documento técnico final | Materiales consolidados | Arquitectura/modelos, código/SQL, pruebas, matriz, capturas y URLs disponibles; redacción y entrega del documento universitario final pendientes |
 ## 10. Git y limitaciones
@@ -139,23 +139,34 @@ Se conserva el historial completo en main y origin apunta al repositorio académ
 
 No hay atomicidad distribuida ni FK entre proveedores. Existe ventana de concurrencia entre comprobar referencias y escribir. Acceso directo autorizado a Supabase puede eludir comprobaciones MongoDB del servicio. Listados/dashboard limitados a 1,000 registros por entidad. No se probó concurrencia intensiva, expiración prolongada de sesión ni hardware modesto. ESLint 9 emitió aviso de fin de soporte, aunque el lint ejecutado funciona.
 
-## 11. Comprobación breve y pendientes indispensables
+## 11. Cierre técnico de producción y limitación operativa
 
-Las cuentas/variables temporales ya fueron retiradas y las credenciales rotadas, según confirmación del responsable. Las 46 comprobaciones SQL ya están confirmadas. No se repiten esas operaciones ni seed.
+Las cuentas/variables temporales ya fueron retiradas y las credenciales rotadas, según confirmación del responsable. Las 46 comprobaciones SQL están confirmadas. No se repiten esas operaciones ni seed.
 
-La verificación pública quedó guardada en [produccion-publica.json](evidencias/produccion-publica.json): login 200; dashboard, explorador, incidencias y soluciones redirigen a login (307); las cuatro API de datos rechazan acceso sin sesión (401). No se consulta ni modifica un registro al realizar ese recorrido.
+La verificación pública quedó guardada en [produccion-publica.json](evidencias/produccion-publica.json): login 200; dashboard, explorador, incidencias y soluciones redirigen a login (307); las cuatro API de datos rechazan acceso sin sesión (401).
 
-Para completar en una sola ejecución la lectura autenticada productiva:
+La comprobación autenticada fue ejecutada exitosamente por el responsable el **2026-12-07T01:00:37.150Z** y revisada en este cierre. Evidencia: [produccion-autenticada.json](evidencias/produccion-autenticada.json), origen Vercel productivo con autenticación humana y recorrido de solo lectura.
 
-```powershell
-Set-Location -LiteralPath 'C:\dev\universidad\labtrace'
-node .\scripts\capture-demo.mjs --production-check
-```
+| Comprobación productiva | Resultado registrado |
+|---|---|
+| Login | Aprobado |
+| API autenticadas | Aprobadas |
+| Dashboard | Aprobado |
+| Contexto WebGL | Aprobado |
+| Explorador 3D | Aprobado |
+| Selección de equipo | Aprobada |
+| Incidencias | Consulta aprobada |
+| Soluciones | Consulta aprobada |
 
-Iniciar sesión solo en la ventana Edge abierta en https://labtrace-3d.vercel.app. El script recorre dashboard, WebGL/selección, incidencias y soluciones; bloquea mutaciones de registros y guarda solo indicadores/conteos en `docs/evidencias/produccion-autenticada.json`, sin capturas nuevas, credenciales, cookies o tokens. Ese archivo no se declara generado mientras no exista una ejecución real. El login reportado por el responsable no se confunde con esta nueva comprobación completa, aún pendiente.
+Los conteos del recorrido son **2 laboratorios, 40 equipos, 7 incidencias y 3 soluciones**. El JSON informa verificacion_completada=true y nuevas_capturas=false. Se comprobó su estructura, los indicadores y la ausencia de patrones o coincidencias con valores privados locales antes de publicarlo. No contiene contraseñas, tokens, cookies, perfiles de sesión ni datos identificadores de los registros.
 
-El otro límite operativo es la caducidad estimada de Atlas el 13/12/2026 en America/Ciudad_Juarez (UTC−7), sin hora verificada. No se amplía ni hace permanente la regla; la continuidad después de la evaluación necesita un cierre o una solución de red acotada autorizada. No se contrata ningún servicio.
+El resultado acredita lecturas y visualización autenticadas desde producción; no se presenta como una nueva ejecución de CRUD, RLS negativo o pruebas de escritura. Esas funcionalidades conservan sus ensayos reales aprobados previamente. No se repitieron pruebas innecesarias, no se modificaron funcionalidades o bases y las capturas existentes conservan su procedencia local.
 
+La identidad de autor se configura exclusivamente en .git/config de este repositorio con Mauricio Antonio Murcia Aquino y el noreply asociado al ID/usuario autenticados de GitHub, verificados antes de usarlo. No se alteran configuraciones globales, firmas ni commits anteriores; la atribución del nuevo commit se comprueba tras publicarlo.
+
+No quedan comprobaciones técnicas pendientes para este cierre. Permanece el límite operativo de Atlas: vencimiento estimado el **13/12/2026, America/Ciudad_Juarez (UTC−7)**, sin hora exacta verificada. No se amplía ni hace permanente la regla; la continuidad después de la evaluación requiere retirarla o una conectividad acotada autorizada. No se contrata ningún servicio. La redacción y entrega del documento técnico universitario final continúa con los materiales consolidados abajo.
+
+Para repetir la comprobación solo si se necesita posteriormente: `node scripts/capture-demo.mjs --production-check`, con login únicamente en la ventana de la URL oficial; no es una tarea pendiente ni una instrucción de volver a ejecutar este cierre.
 El siguiente párrafo conserva una evidencia histórica de la integración previa:
 Se verificaron además dashboard (2 laboratorios/40 equipos/4 incidencias activas/2 resueltas) y el levantamiento de reporte desde el propio explorador mediante formulario. Evidencias: nube-dashboard.png y nube-reporte-incidencia.png. Los UUID/ObjectId se normalizan a minúsculas; las pruebas reales incluyeron referencia en mayúsculas y borrado protegido con UUID en mayúsculas, cerrando una posible divergencia entre UUID PostgreSQL y referencias string en MongoDB.
 
@@ -202,7 +213,7 @@ El repositorio académico está publicado en main y conserva el historial; Verce
 
 La preparación pública incorpora las seis capturas revisadas y su resumen de procedencia. El README distingue servicios reales de datos demostrativos, actualiza los resultados aprobados y documenta instalación/configuración sin credenciales. La revisión de archivos e historial no encontró patrones sensibles ni coincidencias con los valores privados locales. Se revisaron también metadatos PNG y exclusiones; .env.local, dependencias, cachés, resultados, sesiones locales y configuración de Vercel no forman parte del contenido publicable. Los next-env.d.ts generados se retiraron del índice sin borrarlos del equipo y quedan ignorados; sus versiones históricas no contienen secretos y se conservan los commits originales.
 
-No se repitieron pruebas funcionales ni se modificaron datos, credenciales o lógica de la aplicación en la preparación de publicación. Se comprobaron enlaces relativos del README, archivos necesarios para construir y las reglas de exclusión. El responsable completó posteriormente el despliegue Vercel; la comprobación independiente actual se limita al acceso público y a los estados de despliegue consultados, no a un login nuevo no realizado.
+No se repitieron pruebas funcionales ni se modificaron datos, credenciales o lógica de la aplicación en la preparación de publicación. Se comprobaron enlaces relativos del README, archivos necesarios para construir y las reglas de exclusión. El responsable completó posteriormente el despliegue Vercel; el cierre actual incluye además la revisión del recorrido autenticado realmente ejecutado por el responsable y el estado del despliegue automático.
 
 ## Materiales para el documento técnico universitario final
 
@@ -214,8 +225,8 @@ No se repitieron pruebas funcionales ni se modificaron datos, credenciales o ló
 | Modelo documental | scripts/mongo-schema.mjs, validadores/índices y seguridad-nube.json |
 | Integración y seguridad | Servicios y módulos comentados, normalización UUID, flujo Auth/RLS, rls-no-autorizado.json y excepción de red con caducidad estimada |
 | Interfaz y demostración | Seis capturas mejora-*.png y mejora-interfaz.json; procedencia local explícita y registros demostrativos |
-| Pruebas y resultados | Matriz de esta sección, evidencias históricas JSON y produccion-publica.json; no inventar resultado autenticado productivo pendiente |
+| Pruebas y resultados | Matriz de esta sección, evidencias históricas, produccion-publica.json y produccion-autenticada.json revisado; ocho verificaciones productivas reales y conteos 2/40/7/3 |
 | Reproducibilidad y publicación | README, package-lock.json, configuración, repositorio oficial y URL de producción |
 | Conclusiones y limitaciones | Sin transacción distribuida, límite de 1,000 registros, sin benchmark y continuidad condicionada al cierre de la excepción Atlas |
 
-No se crea otro informe paralelo ni se repiten las pruebas aprobadas para redactar estos materiales. En esta actualización solo se comprueban sintaxis/lint de la herramienta ajustada, enlaces, acceso público, metadatos GitHub, revisión de secretos y resultado del despliegue automático del nuevo commit.
+No se crea otro informe paralelo ni se repiten las pruebas aprobadas para redactar estos materiales. En este cierre se revisan la evidencia autenticada, secretos, enlaces, identidad Git local y estado del despliegue automático del commit final; no se modifica ni vuelve a probar la aplicación.
