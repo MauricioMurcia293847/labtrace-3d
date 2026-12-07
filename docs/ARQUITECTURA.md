@@ -2,6 +2,14 @@
 ## Propósito y límites
 LabTrace 3D administra activos tecnológicos e incidencias académicas y conserva conocimiento. La escena representa registros administrativos, sin telemetría.
 
+## Infraestructura desplegada
+
+Repositorio oficial: https://github.com/MauricioMurcia293847/labtrace-3d. Aplicación: https://labtrace-3d.vercel.app. Next.js y las rutas API Node.js se alojan en Vercel Hobby, entorno Production, desde main. El navegador recibe la interfaz y ejecuta WebGL; las verificaciones de sesión, autorización y acceso a Atlas permanecen del lado servidor. Supabase aloja Auth/PostgreSQL y Atlas conserva las colecciones, fuera de Vercel.
+
+Las cuatro variables normales están disponibles exclusivamente en Production. Las variables NEXT_PUBLIC_* forman parte del cliente durante el build; MONGODB_* permanece en el servidor. Los entornos Preview/Development no se configuran implícitamente. La integración GitHub/Vercel comunica el resultado de los despliegues mediante el contexto de estado Vercel del commit.
+
+Atlas permite temporalmente 0.0.0.0/0 para esta evaluación: alta declarada el 6 de diciembre de 2026, duración una semana, vencimiento estimado el 13 de diciembre de 2026 en America/Ciudad_Juarez (UTC−7), sin hora exacta verificada. TLS/SCRAM y privilegios limitados siguen vigentes, pero la entrada no restringe IP de origen. El detalle y el cierre de esta excepción están en BASES_DE_DATOS.md; no es un patrón de seguridad permanente ni se modificó durante esta actualización.
+
 ## Distribución modular
 - src/app: páginas App Router y API REST; el grupo (private) verifica sesión y autorización.
 - src/components: navegación, autenticación, formularios, tarjetas y explorador.
@@ -16,13 +24,18 @@ LabTrace 3D administra activos tecnológicos e incidencias académicas y conserv
 
 ```mermaid
 flowchart LR
- U[Navegador: interfaz y escena 3D] --> N[Next.js: páginas y API Node.js]
- N --> A[Supabase Auth: verificar usuario]
- N --> P[(Supabase PostgreSQL)]
- N --> M[(MongoDB Atlas)]
- P --> I[Integración del lado servidor]
- M --> I
- I --> U
+    G[GitHub: main] -->|build y despliegue| N
+    U[Navegador: interfaz y WebGL] -->|HTTPS| N
+    subgraph V[Vercel Hobby: Production]
+        N[Next.js App Router y API Node.js]
+        I[Integración por UUID]
+    end
+    N --> A[Supabase Auth: verificar usuario]
+    N --> P[(Supabase PostgreSQL: RLS y autorización)]
+    N -->|TLS y SCRAM| M[(MongoDB Atlas: incidencias y soluciones)]
+    P --> I
+    M --> I
+    I --> U
 ```
 
 ## Flujo del explorador
@@ -66,8 +79,8 @@ tests/scene-app importa el mismo motor y lo prueba sin autenticación ni bases; 
 Las pruebas de la app principal arrancan producción con configuración de servicios vacía para verificar que falle cerrada. Esas pruebas aisladas no prueban sesión válida ni persistencia. La aceptación real ahora se ejecuta por separado con playwright.live.config.ts.
 Las pruebas HTTP sin servicios usan scripts/browser-server.mjs: compila en .next-browser-tests con variables explícitamente vacías antes de iniciar el servidor. La compilación normal .next conserva la configuración real. check-supabase.mjs consulta solo el proyecto indicado en .env.local y registra metadatos sin credenciales; verify-supabase.mjs comprobó la sesión DEMO autorizada y lecturas reales.
 
-## Validación con servicios reales
-La aplicación local ya se ejecutó contra Supabase y Atlas reales, con datos sintéticos persistidos. CRUD, expediente, estados visuales, recarga, generación de solución y restricciones se verificaron en tests/live/cloud.spec.ts. La escena importada por la aplicación no usa fixtures ni APIs simuladas en ese modo.
+## Validación con servicios reales y producción
+La aplicación local ya se ejecutó contra Supabase y Atlas reales, con datos sintéticos persistidos. La publicación Vercel y el login Supabase en producción fueron confirmados por el responsable; la comprobación pública actual verificó login 200, páginas privadas redirigidas y API 401 sin sesión. La comprobación autenticada de lectura en producción se prepara por separado, sin repetir CRUD ni presentar capturas locales como capturas de producción. CRUD, expediente, estados visuales, recarga, generación de solución y restricciones se verificaron en tests/live/cloud.spec.ts. La escena importada por la aplicación no usa fixtures ni APIs simuladas en ese modo.
 
 playwright.live.config.ts usa tres procesos locales: normal (3102), URI MongoDB inalcanzable solo para ese proceso (3103) y transporte Supabase fallido mediante scripts/fault-supabase.mjs (3104). Los dos últimos son fallos controlados de pruebas; no modifican proveedores, IP, TLS ni RLS. Traces/videos/storageState se omiten para no guardar credenciales. Las capturas solo se toman en pantallas autenticadas sin campos de contraseña.
 

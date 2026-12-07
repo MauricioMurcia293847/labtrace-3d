@@ -120,11 +120,11 @@ Resultados y capturas reales están enlazados en VALIDACION.md. Las capturas de 
 
 Referencias de configuración: [Data API y grants](https://supabase.com/docs/guides/api/securing-your-api), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [usuarios Atlas](https://www.mongodb.com/docs/atlas/tutorial/create-mongodb-user-for-cluster/), [acceso Atlas](https://www.mongodb.com/docs/atlas/security/quick-start/).
 
-GitHub y Vercel siguen pendientes de autorización. No se ha aplicado una excepción amplia de red ni contratado servicios.
+GitHub y Vercel ya están publicados con autorización. Durante esta fase el responsable habilitó una excepción temporal de red en Atlas, detallada al final de esta guía; no se contrataron servicios.
 
 Las entradas y rutas UUID/ObjectId se normalizan a minúsculas para que la comparación string de MongoDB coincida con UUID de PostgreSQL. La prueba real verificó que una referencia o un ID de borrado en mayúsculas conserve la integración y la restricción por incidencias.
 
-## Cierre de seguridad: retiro y rotación antes del despliegue
+## Cierre de seguridad previo al despliegue: registro histórico
 La cuarta prueba ya pasó con una cuenta autenticada sin autorización. Ahora se puede eliminar esa segunda cuenta desde Authentication > Users del proyecto LabTrace y retirar del archivo local:
 - SEED_EMAIL
 - SEED_PASSWORD
@@ -134,9 +134,9 @@ La cuarta prueba ya pasó con una cuenta autenticada sin autorización. Ahora se
 
 Conservar las cuatro variables normales de conexión y la cuenta DEMO autorizada. La aplicación no utiliza las credenciales temporales. Las pruebas/seed posteriores requerirán introducirlas otra vez; no deben trasladarse a un futuro entorno de despliegue.
 
-Estas son instrucciones de operaciones futuras: **no se eliminaron cuentas ni se rotaron contraseñas en esta sesión**.
+Este bloque conserva el procedimiento de una etapa anterior. El responsable confirmó después el retiro de variables/cuenta temporal y la rotación de credenciales; no debe repetirse por esta actualización documental.
 
-Antes de un despliegue autorizado:
+Procedimiento histórico ya completado por el responsable:
 1. Rotar la contraseña de la cuenta DEMO conservando su User UID y su fila de autorización. Hacerlo desde los controles de Auth disponibles o mediante el cliente oficial con una sesión nueva iniciada con la contraseña actual de ese usuario y auth.updateUser({password:nuevaContraseña}); no incorporar service_role. Guardar el nuevo valor directamente en el gestor local seguro y usarlo para el próximo login.
 2. Cerrar todas las sesiones de esa cuenta mediante el mecanismo de Auth o signOut({scope:'global'}) con su sesión. Los JWT de acceso emitidos pueden seguir vigentes hasta expirar; no prometer revocación instantánea. No hace falta cambiar claves de firma para esta rotación.
 3. En Atlas del proyecto LabTrace, editar la contraseña SCRAM de labtrace_app. Mantener readWrite exclusivamente en labtrace, la restricción al clúster y las IP autorizadas actuales.
@@ -153,7 +153,7 @@ Referencias oficiales: [Supabase: cierre de sesiones y vigencia de JWT](https://
 4. Si correctas es menor que total o todas_correctas=false, localizar las filas cumple=false y conservar ese resultado antes de corregir. No deshabilitar RLS para obtener true.
 5. Guardar una captura de esas columnas o exportar el resultado sin credenciales y comunicar el resumen para incorporarlo al informe.
 
-El agente no ha ejecutado esta consulta administrativa remota. Esta confirmación estructural permanece pendiente; no se confunde con las pruebas funcionales reales ya exitosas.
+El agente no ejecutó la consulta administrativa remota. El responsable confirmó posteriormente 46/46/todas_correctas=true; se registra esa procedencia humana sin simular una ejecución o exportación administrativa nueva.
 
 ## Rotación local segura de la cuenta DEMO
 
@@ -189,12 +189,33 @@ No pide contraseñas ni modifica .env.local o las bases. Comprueba salud públic
 Resultado actual verificado el 2026-12-06: Supabase Auth responde por HTTPS; Atlas negocia TLS 1.3 con certificados válidos en sus tres nodos, autentica correctamente y responde ping. Se leyeron 7 incidencias y 3 soluciones, sin modificar documentos; la incidencia creada manualmente se conserva. El responsable confirmó el login DEMO, el explorador real, la persistencia de esa nueva incidencia y los 40 equipos en Supabase. Quedan superados los fallos históricos de TLS y autenticación descritos en sesiones anteriores. No se cambió ninguna credencial en la iteración visual.
 Fuentes: [cambio de usuario](https://supabase.com/docs/reference/javascript/auth-updateuser), [current_password y reautenticación](https://supabase.com/docs/guides/auth/password-security), [cierre global y JWT](https://supabase.com/docs/reference/javascript/auth-signout), [diagnóstico Atlas](https://www.mongodb.com/docs/atlas/troubleshoot-connection/), [IP access list](https://www.mongodb.com/docs/atlas/security/add-ip-address-to-list/).
 
-## Demostración y preparación de publicación
+## Producción en Vercel y excepción temporal de Atlas
 
-La rotación DEMO ya está verificada (resumen local: UUID/autorización, rechazo de clave anterior y conteos SQL 2/40). Con ambas conexiones ya restablecidas, iniciar Next.js para descartar el pool anterior con npm.cmd run dev, abrir http://localhost:3000 e iniciar sesión con la nueva clave. Verificar dashboard, explorador y expediente con los registros existentes; no repetir seed ni crear fixtures. La demostración completa queda pendiente mientras Atlas no responda.
+Aplicación: https://labtrace-3d.vercel.app. Código: https://github.com/MauricioMurcia293847/labtrace-3d, rama main, versión 1.0.0. El responsable realizó el despliegue en Vercel Hobby con Next.js y comunicó un primer build de 42 segundos. Las cuatro variables normales se configuraron directamente solo en Production; no se incluyen sus valores en el repositorio y no se trasladan credenciales DEMO, SEED/RLS_TEST ni claves administrativas al build.
 
-Preparación local: package-lock.json y Node 24 ya fijan la instalación; .gitignore excluye entorno/resultados, y .vercelignore excluye secretos, evidencias, pruebas y herramientas locales del futuro upload. El código y evidencias académicas permanecen disponibles para el futuro repositorio. No se creó remoto ni proyecto externo, ni se ejecutaron push, importación o despliegue.
+El login Supabase en producción fue confirmado por el responsable. Las operaciones dependientes de MongoDB devolvieron inicialmente 503, atribuidos provisionalmente a acceso de red; no se afirma haber aislado esa causa mediante logs nuevos. Para la evaluación se autorizó en Atlas una entrada temporal 0.0.0.0/0 por una semana, creada el 6 de diciembre de 2026. La excepción permite iniciar conexiones desde cualquier IP; no concede acceso a datos sin SCRAM ni reemplaza TLS, privilegios limitados o RLS.
 
-Cuando se autorice publicar: revisar diff y auditoría de secretos; crear el repositorio académico con nombre/visibilidad autorizados y publicar solo el contenido revisado. En Vercel seleccionar raíz labtrace si se publica el workspace completo, o raíz del repositorio si se publica solo LabTrace; framework Next.js, Node 24.x, instalación npm ci y compilación npm run build. Configurar directamente las cuatro variables normales para los entornos autorizados antes de compilar; NEXT_PUBLIC_* se incorpora al cliente durante build, MONGODB_* queda en servidor. No incluir contraseñas DEMO, SEED/RLS_TEST ni claves administrativas.
+| Control de la excepción | Estado documentado |
+|---|---|
+| CIDR | 0.0.0.0/0, temporal; no es acceso restringido por IP |
+| Finalidad | Conectividad de Vercel Hobby durante la evaluación académica |
+| Alta declarada | 6 de diciembre de 2026 |
+| Duración configurada | Una semana, según el responsable |
+| Vencimiento estimado | 13 de diciembre de 2026, America/Ciudad_Juarez (UTC−7) |
+| Hora exacta | No verificada; no se inventa expiresAt ni se presupone medianoche |
+| Protecciones conservadas | TLS, SCRAM, usuario limitado a labtrace, credenciales fuera de Git y RLS Supabase |
+| Cierre | No ampliar, automatizar renovación ni hacer permanente; retirar al terminar la evaluación y revisar conectividad acotada sin cargos |
 
-Antes de desplegar debe resolverse el acceso de salida de Vercel a Atlas manteniendo una lista de red restringida. No sustituirlo por acceso universal. Las opciones de salida fija pueden requerir un plan de pago: no se habilitan ni contratan bajo el alcance actual. Dejar ese requisito pendiente de una solución aprobada sin cargos. Fuentes: [Node en Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [.vercelignore](https://vercel.com/docs/deployments/vercel-ignore), [conectividad de salida](https://vercel.com/changelog/static-ips-are-now-available-for-more-secure-connectivity).
+La regla no fue creada, modificada o extendida por esta actualización. Al caducar puede reaparecer 503 si Vercel pierde conectividad; la expiración exacta debe revisarse en Atlas antes de depender de la disponibilidad. No se cambia la contraseña ni se amplían privilegios para compensarlo.
+
+## Comprobación de producción sin escrituras
+
+La consulta pública verifica HTTPS/login y que páginas/API privadas fallen cerradas; resultados en [produccion-publica.json](evidencias/produccion-publica.json). Un 401 anónimo no permite certificar conectividad de Atlas desde una sesión Vercel autorizada.
+
+Para verificar en una sola ejecución el login, dashboard, escena WebGL/selección, listado de incidencias y consulta de soluciones:
+
+```powershell
+node scripts/capture-demo.mjs --production-check
+```
+
+Introducir la contraseña existente únicamente en la ventana Edge abierta en la URL oficial. El script permite el POST de login, bloquea mutaciones de registros, realiza lecturas autenticadas y guarda solo indicadores/conteos en docs/evidencias/produccion-autenticada.json. No genera capturas nuevas ni guarda tokens, cookies o sesiones; no repite seed ni pruebas CRUD. Si no se ejecuta, la validación autenticada nueva se mantiene pendiente y se conserva por separado la confirmación humana del login.

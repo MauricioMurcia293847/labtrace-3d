@@ -1,0 +1,69 @@
+{
+  "fecha": "2026-12-07T00:44:53.686Z",
+  "url_produccion": "https://labtrace-3d.vercel.app",
+  "sin_autenticacion": true,
+  "solo_lectura": true,
+  "observaciones": [
+    {
+      "ruta": "/",
+      "http": 307,
+      "redireccion": "/explorador"
+    },
+    {
+      "ruta": "/login",
+      "http": 200,
+      "titulo_labtrace": true,
+      "formulario_login": true,
+      "sin_minimo_ocho": true
+    },
+    {
+      "ruta": "/dashboard",
+      "http": 307,
+      "redireccion": "/login"
+    },
+    {
+      "ruta": "/explorador",
+      "http": 307,
+      "redireccion": "/login"
+    },
+    {
+      "ruta": "/incidencias",
+      "http": 307,
+      "redireccion": "/login"
+    },
+    {
+      "ruta": "/soluciones",
+      "http": 307,
+      "redireccion": "/login"
+    },
+    {
+      "ruta": "/api/laboratorios",
+      "http": 401
+    },
+    {
+      "ruta": "/api/equipos",
+      "http": 401
+    },
+    {
+      "ruta": "/api/incidencias",
+      "http": 401
+    },
+    {
+      "ruta": "/api/soluciones",
+      "http": 401
+    }
+  ],
+  "github": {
+    "sha": "930d845f06a02a9278660e0dc588e4c9fea8092a",
+    "estado": "success",
+    "statuses": [
+      {
+        "estado": "success",
+        "contexto": "Vercel",
+        "descripcion": "Deployment has completed",
+        "url": "https://vercel.com/mauricio-murcia/labtrace-3d/AfYVzuYMNPJ5hD4CBjamrEfwJPZz"
+      }
+    ],
+    "checks": []
+  }
+}

@@ -2,6 +2,8 @@
 
 **Visualiza. Identifica. Resuelve.**
 
+**[Abrir aplicación en producción](https://labtrace-3d.vercel.app)** · [Repositorio oficial](https://github.com/MauricioMurcia293847/labtrace-3d)
+
 Versión **1.0.0** · Proyecto académico **UNIA-001** · Base de Datos en la Nube.
 
 Aplicación web para administrar laboratorios tecnológicos, consultar sus equipos en una escena tridimensional y dar seguimiento a incidencias y soluciones técnicas. La representación se genera desde los registros guardados; no es telemetría ni un gemelo digital completo.
@@ -27,15 +29,20 @@ El repositorio no incluye contraseñas DEMO, claves administrativas ni acceso a 
 
 ## Arquitectura y tecnologías
 
-Monolito modular con **Next.js App Router y API Node.js**. Los servicios verifican la sesión antes de consultar o modificar datos.
+Monolito modular con **Next.js App Router y API Node.js**, alojado en **Vercel Hobby** desde la rama **main**. Los servicios verifican la sesión antes de consultar o modificar datos. Las cuatro variables normales están configuradas exclusivamente en **Production**; Preview y Development no disponen de esa configuración.
 
 ```mermaid
 flowchart LR
-    U[Navegador: interfaz y escena WebGL] --> N[Next.js: páginas y API]
-    N --> A[Supabase Auth y autorización]
-    N --> P[(Supabase PostgreSQL: laboratorios y equipos)]
-    N --> M[(MongoDB Atlas: incidencias y soluciones)]
-    P --> I[Integración por UUID en el servidor]
+    G[GitHub: main] -->|build y despliegue| N
+    U[Navegador: interfaz y WebGL] -->|HTTPS| N
+    subgraph V[Vercel Hobby: Production]
+        N[Next.js App Router y API Node.js]
+        I[Integración por UUID]
+    end
+    N --> A[Supabase Auth: verificar usuario]
+    N --> P[(Supabase PostgreSQL: RLS y autorización)]
+    N -->|TLS y SCRAM| M[(MongoDB Atlas: incidencias y soluciones)]
+    P --> I
     M --> I
     I --> U
 ```
@@ -132,12 +139,20 @@ Todas las siguientes imágenes muestran registros demostrativos persistidos en l
 
 Las imágenes con nombres de fixture/local y las pruebas aisladas están identificadas en el informe y no acreditan conexiones a la nube. Para regenerar capturas de solo lectura, con la app local en ejecución: `node scripts/capture-demo.mjs`; introducir las credenciales únicamente en la ventana local que abre el script.
 
-## Seguridad, límites y despliegue posterior
+## Seguridad, límites e infraestructura de producción
 
 RLS permanece habilitado. Las rutas privadas verifican usuario y autorización; MongoDB solo se consulta desde el servidor mediante TLS. Las mutaciones comprueban origen, esquema y relaciones; se limita el cuerpo HTTP a 64 KiB. Las cookies son HttpOnly/SameSite y Secure en producción.
 
 Los listados están limitados a 1,000 registros por entidad. Las relaciones entre proveedores se comprueban en el servicio, sin transacción distribuida ni FK entre nubes. El estado visual combina registros administrativos e incidencias; no detecta automáticamente fallos físicos. No hay benchmark de FPS ni certificación de hardware de baja capacidad.
 
-Preparación para Vercel: raíz de este proyecto, framework Next.js, Node.js 24.x, instalación npm ci y compilación npm run build. Configurar las cuatro variables normales directamente en la plataforma antes del build; no subir .env.local ni credenciales DEMO. .vercelignore excluye secretos, resultados y herramientas locales de futuros uploads. El acceso de salida a Atlas debe permanecer restringido y resolverse antes del despliegue sin abrir acceso universal ni contratar servicios dentro de esta fase.
+Producción: **Vercel Hobby**, framework Next.js, rama main, Node.js 24.x, instalación npm ci y build npm run build. El responsable reportó que el primer despliegue terminó en 42 segundos y confirmó el login Supabase desde producción. Las variables NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, MONGODB_URI y MONGODB_DB están configuradas solo en Production, sin publicar sus valores. .vercelignore y .gitignore mantienen fuera los archivos locales, credenciales y resultados.
 
-Repositorio público académico: [MauricioMurcia293847/labtrace-3d](https://github.com/MauricioMurcia293847/labtrace-3d). No hay despliegue Vercel ni URL pública de demostración.
+### Excepción temporal de red en Atlas
+
+Durante el despliegue, las operaciones dependientes de MongoDB devolvieron 503; el responsable lo atribuyó provisionalmente al acceso de red. Se habilitó **0.0.0.0/0 temporalmente durante una semana**, el **6 de diciembre de 2026**, para la evaluación académica desde Vercel Hobby. Esta entrada acepta conexiones desde cualquier IP y es una excepción amplia, no una lista restringida de origen. Se conservan TLS, autenticación SCRAM, privilegios del usuario limitados a la base académica, RLS y protección de credenciales.
+
+**Vencimiento estimado: 13 de diciembre de 2026, America/Ciudad_Juarez (UTC−7). La hora exacta de expiración no fue verificada.** El dato fue confirmado como estimación por el responsable; no se presume una hora ni se promete continuidad al caducar. La excepción no debe ampliarse, renovarse automáticamente ni hacerse permanente. Tras la evaluación debe retirarse y resolverse una conectividad acotada o dejar de operar la demostración si no existe una alternativa autorizada sin cargos. Esta actualización documental no cambia la entrada de Atlas.
+
+La comprobación pública verificó login HTTP 200, redirección de páginas privadas al login y rechazo HTTP 401 de las API sin sesión. Evidencia: [produccion-publica.json](docs/evidencias/produccion-publica.json). Esto no demuestra por sí solo acceso autenticado a MongoDB desde Vercel.
+
+Para una comprobación autenticada breve de dashboard, explorador WebGL, selección, incidencias y soluciones: `node scripts/capture-demo.mjs --production-check`. Iniciar sesión solo en la ventana Edge de https://labtrace-3d.vercel.app; el recorrido restante es de solo lectura y no genera nuevas capturas ni conserva credenciales, cookies o tokens. Su resultado se guarda en docs/evidencias/produccion-autenticada.json; mientras no se ejecute, no se declara verificado ese recorrido en producción. Se reutilizan las capturas locales existentes, con su procedencia indicada.

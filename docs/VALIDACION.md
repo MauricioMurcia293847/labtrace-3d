@@ -1,14 +1,14 @@
 # Validación e informe consolidado
-UNIA-001 — LabTrace 3D · 5 de diciembre de 2026, America/Ojinaga · Versión objetivo 1.0.0.
+UNIA-001 — LabTrace 3D · Versión 1.0.0 aprobada · Estado vigente: GitHub y Vercel publicados. Las fechas de cada evidencia se conservan en sus archivos.
 Responsable académico: MauricioMurcia293847 · UTCJ · ITDMN11 · Base de Datos en la Nube.
 
 ## 1. Estado general
-**Aplicación local conectada y probada contra Supabase y MongoDB Atlas reales.** Los datos son sintéticos DEMO persistidos en nube; no corresponden a incidencias reales de UTCJ. No hay despliegue público ni repositorio remoto.
+**Aplicación publicada en [Vercel](https://labtrace-3d.vercel.app), con código en [GitHub](https://github.com/MauricioMurcia293847/labtrace-3d), rama main.** El responsable confirmó despliegue Hobby/Next.js, cuatro variables solo en Production, primer build de 42 segundos y autenticación Supabase operativa. La verificación independiente actual cubre disponibilidad y protección sin sesión; la lectura autenticada de todas las vistas en producción está preparada y pendiente de ejecución humana. Los datos son demostrativos persistidos en servicios reales, no datos operativos reales de UTCJ.
 
-Se conservaron la arquitectura y el código existentes. No se deshabilitaron RLS/TLS, no se modificaron ACL ni configuración global y no se ampliaron permisos ni acceso de red de Atlas.
+Se conservaron arquitectura, diseño, RLS, TLS, SCRAM y privilegios limitados. El responsable habilitó una excepción temporal de red Atlas 0.0.0.0/0 por una semana durante la evaluación; no se modificó o extendió en esta actualización. Vence de forma estimada el 13 de diciembre de 2026, America/Ciudad_Juarez (UTC−7); hora exacta no verificada. No es una configuración permanente ni una restricción de IP de origen.
 
-## 2. Conexiones y persistencia
-| Fuente | Verificación ejecutada | Conteo final real |
+## 2. Conexiones y persistencia: resultados históricos iniciales
+| Fuente | Verificación ejecutada | Conteo del ensayo inicial |
 |---|---|---:|
 | Supabase / laboratorios | Sesión real, lectura y CRUD | 2 |
 | Supabase / equipos | Sesión real, lectura y CRUD | 40 |
@@ -16,7 +16,7 @@ Se conservaron la arquitectura y el código existentes. No se deshabilitaron RLS
 | Atlas / incidencias | TLS, autenticación, validación e índices; CRUD | 6 |
 | Atlas / soluciones | TLS, autenticación, validación e índices; CRUD | 3 |
 
-Los conteos finales se recuperaron con clientes nuevos después de limpiar los registros temporales. Cero equipos huérfanos en incidencias y cero soluciones con origen inexistente. Hay 4 índices por colección, incluido _id. Ambas colecciones tienen validación strict/error y rechazaron documentos inválidos con código 121.
+Estos conteos corresponden al ensayo inicial, no al estado actual de producción. La captura local posterior registró 2/40/7/3 y la comprobación autenticada de producción obtendrá sus propios conteos sin modificar registros. Los conteos del ensayo se recuperaron con clientes nuevos después de limpiar los registros temporales. Cero equipos huérfanos en incidencias y cero soluciones con origen inexistente. Hay 4 índices por colección, incluido _id. Ambas colecciones tienen validación strict/error y rechazaron documentos inválidos con código 121.
 
 La carga se ejecutó dos veces: se mantuvieron 2/40/6/3. La inicialización también se repitió con éxito con la cuenta de aplicación limitada a labtrace. No se necesitó una cuenta administrativa.
 
@@ -116,32 +116,47 @@ Monolito modular Next.js App Router. Node 24.12.0, npm 11.6.2, Git 2.52.0.window
 
 Cambios de esta etapa: tests/live/cloud.spec.ts, playwright.live.config.ts, scripts/fault-supabase.mjs, src/domain/auth-errors.mjs, clasificación de errores de sesión/login, inicialización MongoDB idempotente, verificación de nube y scripts SQL de comprobación/autorización.
 
-## 9. Matriz académica
-| Criterio | Estado y evidencia |
-|---|---|
-| Aplicación gráfica y organización modular | Implementado y compilado; páginas privadas reales y 3D verificados |
-| Dos tablas Supabase, estructura y relación | Datos/CRUD/FK/unicidad verificados; catálogo de 46 requiere confirmación global del responsable |
-| Dos colecciones MongoDB | Creación, validación, índices, CRUD y recuperación reales verificados |
-| Persistencia en ambas nubes | Verificada con datos DEMO y clientes nuevos |
-| Integración en una aplicación | UUID, expediente, estados y ciclo completo verificados |
-| Autenticación y seguridad | Autorizado, anon y authenticated sin autorización verificados; RLS y API rechazan acceso indebido |
-| Buenas prácticas y pruebas | Tipos/lint/build/unitarias/navegador/locales y nube ejecutadas |
-| Evidencias y fundamentos técnicos | Capturas y JSON reales, fuentes diferenciadas |
-| GitHub y despliegue | No autorizados; pendientes, sin URL pública |
+## 9. Matriz de cumplimiento académico consolidada
 
+La matriz resume los criterios registrados en el proyecto; no atribuye una calificación ni sustituye la rúbrica original de la profesora. Se separan ensayos anteriores, confirmaciones del responsable y comprobaciones de producción realizadas ahora.
+
+| Criterio | Estado | Evidencia y alcance |
+|---|---|---|
+| Aplicación gráfica y organización modular | Cumplido | Código propio, build aprobado, 63 unitarias y 15 escenarios de navegador en ejecuciones separadas |
+| Dos tablas SQL, relación y restricciones | Cumplido | SQL versionado, CRUD/FK/unicidad ensayados; 46/46/todas_correctas=true confirmado por el responsable, sin simular exportación administrativa nueva |
+| Dos colecciones documentales | Cumplido | Incidencias/soluciones, validadores strict/error e índices; seguridad-nube.json y ensayos de CRUD reales |
+| Persistencia en ambas nubes | Verificada desde aplicación local | persistencia-nube.json, mejora-interfaz.json y recorrido humano; conteos históricos diferenciados; lectura autenticada nueva en producción pendiente |
+| Integración SQL–MongoDB | Cumplido en ensayos aprobados | UUID canónico, expediente, cálculo de estados y cuatro escenarios de integración real; no se repite escritura contra producción |
+| Autenticación, autorización y RLS | Cumplido en ensayos; producción parcial verificada | Login Supabase productivo comunicado por el responsable; páginas 307 a login y API 401 comprobadas sin sesión; denegación RLS previa documentada |
+| Explorador WebGL, selección y cámara | Cumplido | Pruebas aisladas aprobadas, captura real local y alternativa accesible sin WebGL; comprobación productiva de lectura preparada |
+| Gestión de incidencias y conocimiento | Cumplido | CRUD/restricciones probados, línea temporal, pasos numerados y capturas; registros actuales conservados |
+| GitHub público e historial | Cumplido | Repositorio oficial, main, README, configuración, comentarios y evidencias; secretos y exclusiones revisados |
+| Despliegue Vercel | Disponible públicamente | Login HTTP 200, páginas privadas redirigidas y API anónimas 401; estado Vercel success del commit previo; nuevo despliegue se comprueba tras el push |
+| Seguridad de red en producción | Excepción temporal documentada | 0.0.0.0/0 una semana; vencimiento estimado 13/12/2026 UTC−7, hora no verificada; cierre o conectividad acotada tras evaluación |
+| Documento técnico final | Materiales consolidados | Arquitectura/modelos, código/SQL, pruebas, matriz, capturas y URLs disponibles; redacción y entrega del documento universitario final pendientes |
 ## 10. Git y limitaciones
-Se mantienen commits locales y no hay remoto. Consultar git log para el commit de esta etapa. No se modificaron identidades/configuraciones globales; la confianza Git se limita a este repositorio por comando.
+Se conserva el historial completo en main y origin apunta al repositorio académico oficial. La URL productiva está configurada en Website de GitHub. Los cambios documentales se publican mediante push normal, sin force push ni cambios globales; el estado del contexto Vercel del commit se consulta después del push.
 
 No hay atomicidad distribuida ni FK entre proveedores. Existe ventana de concurrencia entre comprobar referencias y escribir. Acceso directo autorizado a Supabase puede eludir comprobaciones MongoDB del servicio. Listados/dashboard limitados a 1,000 registros por entidad. No se probó concurrencia intensiva, expiración prolongada de sesión ni hardware modesto. ESLint 9 emitió aviso de fin de soporte, aunque el lint ejecutado funciona.
 
-## 11. Acciones humanas e inicio
-- La rama de segunda cuenta ya pasó. Puede eliminarse esa cuenta temporal de Auth y retirarse RLS_TEST_EMAIL/RLS_TEST_PASSWORD; conservar la cuenta DEMO autorizada.
-- Para confirmar las 46 comprobaciones de catálogo: ejecutar supabase/checks/001_verify_labtrace.sql actualizado en SQL Editor y comprobar total=46, correctas=46, todas_correctas=true.
-- GitHub/Vercel necesitan autorización y autenticación posteriores; no se publicará ni contratará nada.
-- Ya pueden retirarse SEED_EMAIL/SEED_PASSWORD y RLS_TEST_*; la app normal no las utiliza. Solo se reintroducirán temporalmente si se repiten seed/verificadores/test:live.
+## 11. Comprobación breve y pendientes indispensables
 
-Iniciar desde C:\dev\universidad\labtrace: npm run dev y abrir http://localhost:3000 con la cuenta DEMO. Para repetir nube: npm run build y npm run test:live, con las variables temporales configuradas y puertos 3102–3104 libres. No volver a ejecutar seed sobre cambios DEMO que se deseen conservar.
+Las cuentas/variables temporales ya fueron retiradas y las credenciales rotadas, según confirmación del responsable. Las 46 comprobaciones SQL ya están confirmadas. No se repiten esas operaciones ni seed.
 
+La verificación pública quedó guardada en [produccion-publica.json](evidencias/produccion-publica.json): login 200; dashboard, explorador, incidencias y soluciones redirigen a login (307); las cuatro API de datos rechazan acceso sin sesión (401). No se consulta ni modifica un registro al realizar ese recorrido.
+
+Para completar en una sola ejecución la lectura autenticada productiva:
+
+```powershell
+Set-Location -LiteralPath 'C:\dev\universidad\labtrace'
+node .\scripts\capture-demo.mjs --production-check
+```
+
+Iniciar sesión solo en la ventana Edge abierta en https://labtrace-3d.vercel.app. El script recorre dashboard, WebGL/selección, incidencias y soluciones; bloquea mutaciones de registros y guarda solo indicadores/conteos en `docs/evidencias/produccion-autenticada.json`, sin capturas nuevas, credenciales, cookies o tokens. Ese archivo no se declara generado mientras no exista una ejecución real. El login reportado por el responsable no se confunde con esta nueva comprobación completa, aún pendiente.
+
+El otro límite operativo es la caducidad estimada de Atlas el 13/12/2026 en America/Ciudad_Juarez (UTC−7), sin hora verificada. No se amplía ni hace permanente la regla; la continuidad después de la evaluación necesita un cierre o una solución de red acotada autorizada. No se contrata ningún servicio.
+
+El siguiente párrafo conserva una evidencia histórica de la integración previa:
 Se verificaron además dashboard (2 laboratorios/40 equipos/4 incidencias activas/2 resueltas) y el levantamiento de reporte desde el propio explorador mediante formulario. Evidencias: nube-dashboard.png y nube-reporte-incidencia.png. Los UUID/ObjectId se normalizan a minúsculas; las pruebas reales incluyeron referencia en mayúsculas y borrado protegido con UUID en mayúsculas, cerrando una posible divergencia entre UUID PostgreSQL y referencias string en MongoDB.
 
 ## Cierre de la cuarta prueba de integración
@@ -154,9 +169,9 @@ Resultado real: **1 prueba ejecutada, 1 pasada**, sin omitidos, en 10.1 s (escen
 
 La evidencia rls-no-autorizado.json confirma sesión válida sin autorización, RPC false, lecturas filtradas, inserción rechazada, actualización/eliminación sin efecto y API denegada. El finally de la prueba verificó además que sus dos posibles identificadores temporales no permanecieran en laboratorios.
 
-La integración real queda cerrada en sus cuatro escenarios funcionales y de seguridad. La confirmación administrativa del resumen estructural 46/46/true y la autorización de publicación/despliegue siguen pendientes. No se eliminaron cuentas ni se rotaron contraseñas durante esta sesión: se documentó el procedimiento para hacerlo antes de un despliegue autorizado.
+La integración real quedó cerrada en sus cuatro escenarios funcionales y de seguridad. En aquella etapa estaban pendientes la confirmación estructural y la publicación; posteriormente el responsable confirmó 46/46/true, retiro de temporales, rotación y despliegue. No se repiten esas operaciones por este cierre documental.
 
-La segunda cuenta puede eliminarse ahora; conservar la cuenta DEMO autorizada. Se pueden retirar SEED_EMAIL/SEED_PASSWORD y RLS_TEST_EMAIL/RLS_TEST_PASSWORD de .env.local. Las cuatro variables de conexión normales deben permanecer. El detalle de rotación y del resumen SQL está al final de BASES_DE_DATOS.md.
+La segunda cuenta y las cuatro variables temporales ya fueron retiradas, conservando la cuenta DEMO autorizada y las variables normales. El detalle de rotación y del resumen SQL está al final de BASES_DE_DATOS.md.
 
 ## Última iteración: interfaz, motor 3D y documentación interna (2026-12-06)
 
@@ -183,8 +198,24 @@ Los 15 escenarios de navegador se verificaron en ejecuciones separadas. La prime
 La captura autenticada terminó correctamente el 2026-12-06T23:48:08.662Z. Se revisaron las seis imágenes de login, dashboard, explorador, equipo seleccionado, incidencias y base de conocimiento. El [resumen real](evidencias/mejora-interfaz.json) acredita el recorrido de solo lectura con 2 laboratorios, 40 equipos, 7 incidencias y 3 soluciones. Los registros son demostrativos, no información operativa real de una institución. No se incluyen contraseñas, tokens, cookies, perfiles de sesión ni datos personales de alumnos o personal.
 
 Evidencias actuales: [login](evidencias/mejora-login.png), [dashboard](evidencias/mejora-dashboard.png), [explorador](evidencias/mejora-explorador-3d.png), [equipo seleccionado](evidencias/mejora-equipo-seleccionado.png), [incidencias](evidencias/mejora-incidencias.png) y [conocimiento](evidencias/mejora-conocimiento.png). Las capturas anteriores y el [fixture local del motor](evidencias/mejora-motor-fixture-local.png) se conservan con su procedencia histórica; no se presentan como lecturas actuales ni como datos institucionales reales. Los identificadores de los ensayos históricos pertenecen a cuentas/registros de demostración y no son credenciales de acceso.
-Se conserva la preparación local para GitHub/Vercel (.gitignore/.vercelignore, Node 24 y build probado). Se preparó la rama local main conservando los commits anteriores. GitHub CLI está autenticado en la cuenta académica MauricioMurcia293847 y la consulta del destino labtrace-3d devolvió 404. El responsable autorizó expresamente crear el repositorio público y publicar main. Se creó [MauricioMurcia293847/labtrace-3d](https://github.com/MauricioMurcia293847/labtrace-3d) en la cuenta personal verificada, conservando el historial; el acceso de salida restringido de Vercel a Atlas debe resolverse sin abrir acceso universal ni contratar opciones de pago dentro de esta fase.
+El repositorio académico está publicado en main y conserva el historial; Vercel Hobby sirve la versión 1.0.0 en la URL oficial. Las capturas anteriores siguen acreditando la interfaz local con servicios reales. El estado público actual y la excepción temporal de red se describen en las secciones 1, 9 y 11.
 
 La preparación pública incorpora las seis capturas revisadas y su resumen de procedencia. El README distingue servicios reales de datos demostrativos, actualiza los resultados aprobados y documenta instalación/configuración sin credenciales. La revisión de archivos e historial no encontró patrones sensibles ni coincidencias con los valores privados locales. Se revisaron también metadatos PNG y exclusiones; .env.local, dependencias, cachés, resultados, sesiones locales y configuración de Vercel no forman parte del contenido publicable. Los next-env.d.ts generados se retiraron del índice sin borrarlos del equipo y quedan ignorados; sus versiones históricas no contienen secretos y se conservan los commits originales.
 
-No se repitieron pruebas funcionales ni se modificaron datos, credenciales o lógica de la aplicación en la preparación de publicación. Se comprobaron enlaces relativos del README, archivos necesarios para construir y las reglas de exclusión. El despliegue de Vercel no se ha ejecutado.
+No se repitieron pruebas funcionales ni se modificaron datos, credenciales o lógica de la aplicación en la preparación de publicación. Se comprobaron enlaces relativos del README, archivos necesarios para construir y las reglas de exclusión. El responsable completó posteriormente el despliegue Vercel; la comprobación independiente actual se limita al acceso público y a los estados de despliegue consultados, no a un login nuevo no realizado.
+
+## Materiales para el documento técnico universitario final
+
+| Apartado de entrega | Material existente |
+|---|---|
+| Contexto, objetivo y alcance | README, versión 1.0.0 y límites de este informe; no presentar datos DEMO como datos institucionales |
+| Arquitectura e infraestructura | ARQUITECTURA.md y diagrama Vercel–Supabase–Atlas actualizado |
+| Modelo relacional | BASES_DE_DATOS.md, supabase/migrations/001_labtrace.sql y comprobación de catálogo 46/46 comunicada por el responsable |
+| Modelo documental | scripts/mongo-schema.mjs, validadores/índices y seguridad-nube.json |
+| Integración y seguridad | Servicios y módulos comentados, normalización UUID, flujo Auth/RLS, rls-no-autorizado.json y excepción de red con caducidad estimada |
+| Interfaz y demostración | Seis capturas mejora-*.png y mejora-interfaz.json; procedencia local explícita y registros demostrativos |
+| Pruebas y resultados | Matriz de esta sección, evidencias históricas JSON y produccion-publica.json; no inventar resultado autenticado productivo pendiente |
+| Reproducibilidad y publicación | README, package-lock.json, configuración, repositorio oficial y URL de producción |
+| Conclusiones y limitaciones | Sin transacción distribuida, límite de 1,000 registros, sin benchmark y continuidad condicionada al cierre de la excepción Atlas |
+
+No se crea otro informe paralelo ni se repiten las pruebas aprobadas para redactar estos materiales. En esta actualización solo se comprueban sintaxis/lint de la herramienta ajustada, enlaces, acceso público, metadatos GitHub, revisión de secretos y resultado del despliegue automático del nuevo commit.
