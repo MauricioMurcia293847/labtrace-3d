@@ -1,88 +1,143 @@
 # LabTrace 3D
+
 **Visualiza. Identifica. Resuelve.**
 
-UNIA-001 · Versión objetivo 1.0.0 · Mauricio Antonio Murcia Aquino · UTCJ · Ingeniería en Tecnologías de la Información e Innovación Digital · ITDMN11 · Base de Datos en la Nube.
-Entrega: 7 de diciembre de 2026, 23:59 h.
+Versión **1.0.0** · Proyecto académico **UNIA-001** · Base de Datos en la Nube.
 
-Representación 3D interactiva de laboratorios, activos, incidencias y soluciones. Utiliza registros administrativos; no es telemetría ni un gemelo digital completo.
+Aplicación web para administrar laboratorios tecnológicos, consultar sus equipos en una escena tridimensional y dar seguimiento a incidencias y soluciones técnicas. La representación se genera desde los registros guardados; no es telemetría ni un gemelo digital completo.
 
-## Estado real
-Aplicación local conectada a **Supabase y MongoDB Atlas reales**, con 2 laboratorios, 40 equipos, 6 incidencias y 3 soluciones sintéticas DEMO persistidas. CRUD de las cuatro entidades, ciclo de incidencias, expediente y explorador con 20 estaciones verificados contra nube.
+![Explorador tridimensional con veinte estaciones demostrativas](docs/evidencias/mejora-explorador-3d.png)
 
-37 pruebas unitarias y 12 pruebas locales de navegador pasan. Los cuatro escenarios live están verificados: tres en la etapa anterior y la cuarta prueba repetida con éxito tras corregir la cuenta sin autorización. GitHub y Vercel no están autorizados; no existe despliegue público.
+## Datos demostrativos y evidencia real
 
-[Informe y matriz de cumplimiento](docs/VALIDACION.md) · [Bases y configuración](docs/BASES_DE_DATOS.md) · [Arquitectura](docs/ARQUITECTURA.md).
+Las capturas provienen de la aplicación local conectada a **servicios reales de Supabase y MongoDB Atlas**, con autenticación humana. Los registros son **demostrativos**: no representan inventario, usuarios, incidencias o información operativa real de una institución educativa.
 
-## Tecnologías
-Next 16.5.0, React/React DOM 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5, Three 0.182.0, Fiber 9.8.2, Drei 10.7.9, Supabase JS 2.120.0/SSR 0.12.7, MongoDB 7.10.0 y Zod 4.6.7. Playwright 1.65.2 solo para pruebas. Versiones completas en package-lock.json.
+La captura del 6 de diciembre de 2026 contiene **2 laboratorios, 40 equipos, 7 incidencias y 3 soluciones**. Estos conteos describen ese momento, no son valores fijos de la aplicación. El [resumen de captura](docs/evidencias/mejora-interfaz.json) registra la procedencia y los conteos; las evidencias anteriores conservan sus fechas y resultados históricos.
 
-Entorno probado: Windows, Node 24.12.0, npm 11.6.2 y Git 2.52.0.windows.1. Se requiere Node 24.x.
+El repositorio no incluye contraseñas DEMO, claves administrativas ni acceso a las bases utilizadas para la demostración.
 
-## Instalación y ejecución
-Desde C:\dev\universidad\labtrace:
+## Características
+
+- Explorador WebGL con mobiliario, arquitectura abierta, selección de equipos, estados integrados y controles de cámara por ratón y teclado. Incluye listado accesible sin WebGL.
+- Dashboard con indicadores, estados de equipos, categorías, prioridades y actividad calculados desde los datos autorizados.
+- CRUD de laboratorios, equipos, incidencias y soluciones, con validación de referencias y protección de borrados relacionados.
+- Expediente técnico con especificaciones, diagnóstico, resolución e historial; base de conocimiento con búsqueda, etiquetas y procedimientos numerados.
+- Autenticación Supabase, autorización por cuenta, políticas RLS, TLS y manejo de errores controlados. El login acepta credenciales existentes y delega su comprobación a Auth.
+- Interfaz oscura responsiva, navegación por teclado y comentarios técnicos en español en el código propio.
+
+## Arquitectura y tecnologías
+
+Monolito modular con **Next.js App Router y API Node.js**. Los servicios verifican la sesión antes de consultar o modificar datos.
+
+```mermaid
+flowchart LR
+    U[Navegador: interfaz y escena WebGL] --> N[Next.js: páginas y API]
+    N --> A[Supabase Auth y autorización]
+    N --> P[(Supabase PostgreSQL: laboratorios y equipos)]
+    N --> M[(MongoDB Atlas: incidencias y soluciones)]
+    P --> I[Integración por UUID en el servidor]
+    M --> I
+    I --> U
+```
+
+| Área | Tecnologías |
+|---|---|
+| Aplicación | Next.js 16.5, React 19.3, TypeScript 5.9 |
+| Interfaz y 3D | Tailwind CSS 4.3, Three.js 0.182, React Three Fiber 9.8, Drei 10.7 |
+| Datos y seguridad | Supabase Auth/PostgreSQL, MongoDB Atlas y driver 7.10, Zod 4.6 |
+| Comprobaciones | node:test, ESLint 9, Playwright 1.65 |
+| Entorno | Node.js 24.x; versiones exactas fijadas en package-lock.json |
+
+El [documento de arquitectura](docs/ARQUITECTURA.md) explica las rutas, la integración y las decisiones técnicas. La [guía de bases de datos](docs/BASES_DE_DATOS.md) describe SQL, RLS, validadores, índices y configuración.
+
+## Instalación y configuración
+
+Requisitos: Node.js 24.x con npm y servicios Supabase/Atlas dedicados o acceso autorizado a una configuración académica. Para pruebas de navegador se utiliza Microsoft Edge.
+
+Desde la raíz del proyecto, en PowerShell:
+
 ```powershell
 npm.cmd ci --cache .npm-cache
 if (-not (Test-Path -LiteralPath '.env.local')) { Copy-Item .env.example .env.local }
+```
+
+Completar `.env.local` directamente en el equipo; no sobrescribir un archivo ya configurado ni copiar sus valores a Git, capturas, argumentos de comandos o documentación.
+
+| Variable | Uso |
+|---|---|
+| NEXT_PUBLIC_SUPABASE_URL | URL HTTPS del proyecto Supabase |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Clave publicable del proyecto; nunca una clave administrativa |
+| MONGODB_URI | URI SRV/TLS con el usuario de aplicación limitado a la base académica; contraseña codificada una sola vez |
+| MONGODB_DB | Nombre de base: labtrace |
+
+Las variables con prefijo NEXT_PUBLIC_ son públicas en el cliente. La URI MongoDB permanece en el servidor. Las contraseñas de login no forman parte de estas cuatro variables. La cuenta debe existir en Supabase Auth y estar autorizada por su UUID según la guía de bases; no se permite registro público automático.
+
+Iniciar la aplicación y abrir **http://localhost:3000**:
+
+```powershell
 npm.cmd run dev
 ```
 
-Configurar variables directamente en .env.local, sin pegarlas en chat ni Git. Abrir http://localhost:3000 e iniciar sesión con la cuenta DEMO autorizada. El archivo local existente no debe sobrescribirse.
-
-Variables normales:
-- NEXT_PUBLIC_SUPABASE_URL: URL HTTPS del proyecto independiente.
-- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave publicable; nunca service_role.
-- MONGODB_URI: URI SRV/TLS de cuenta readWrite limitada a labtrace.
-- MONGODB_DB: labtrace.
-
-Variables temporales de pruebas:
-- SEED_EMAIL / SEED_PASSWORD: cuenta DEMO autorizada.
-- RLS_TEST_EMAIL / RLS_TEST_PASSWORD: segunda cuenta confirmada, SIN cuentas_autorizadas; temporales para repetir esa prueba ya verificada.
-- MONGODB_INIT_URI: opcional, solo si una migración futura requiere privilegios de inicialización separados. La aplicación no la utiliza.
-
-Retirar las variables temporales tras las pruebas. La app normal solo usa las cuatro variables de conexión. .env.local está ignorado y no versionado.
-
-## Bases y demostración
-Supabase almacena laboratorios/equipos y autorización; Atlas almacena incidencias/soluciones. El UUID del equipo enlaza ambas. [Guía de configuración y seguridad](docs/BASES_DE_DATOS.md).
+Para producción local:
 
 ```powershell
-npm.cmd run db:mongo
-npm.cmd run seed
-npm.cmd run verify:supabase
-npm.cmd run verify:cloud -- --save
+npm.cmd run build
+npm.cmd start
 ```
 
-La inicialización crea validadores/índices y evita collMod cuando el esquema ya coincide. Se ejecutó y repitió con readWrite, sin ampliar permisos. Un cambio futuro de validador puede requerir una credencial de inicialización separada.
+La instalación no crea ni reinicializa bases de datos. La inicialización y la carga demostrativa son operaciones explícitas descritas en la guía; **no ejecutar seed sobre registros que se quieran conservar**. Los archivos next-env.d.ts y los tipos de rutas se generan al iniciar o compilar Next.js y no se versionan.
 
-El seed usa IDs fijos y upserts: restablece laboratorios/equipos DEMO y conserva los documentos MongoDB existentes. Se ejecutó dos veces y conservó los conteos 2/40/6/3. No usarlo para datos reales ni para preservar modificaciones DEMO deliberadas.
+## Pruebas y validación
 
-## Pruebas
+Resultados aprobados de la versión 1.0.0: **63 pruebas unitarias**, **15 escenarios de navegador** verificados en ejecuciones separadas, **4 escenarios de integración real** y **46 comprobaciones estructurales SQL**. También pasaron TypeScript, ESLint y la compilación de producción. El [informe de validación](docs/VALIDACION.md) diferencia cada ejecución y sus límites.
+
 ```powershell
 npm.cmd test
-npm.cmd run typecheck
 npm.cmd run lint
-npm.cmd run test:browser
 npm.cmd run build
-npm.cmd run test:live
+npm.cmd run typecheck
 npm.cmd run audit:secrets
 ```
 
-test:browser compila sin servicios en .next-browser-tests y usa puertos 3100/3101. test:live necesita la compilación normal, ambas bases y las variables temporales; utiliza 3102–3104. Requieren Microsoft Edge instalado.
+Después de la instalación, ejecutar build antes de typecheck para generar los tipos de Next.js. Comprobaciones de navegador:
 
-Las pruebas live crean registros TEST sintéticos, prueban CRUD y restricciones y eliminan solo sus propios identificadores. Generan evidencia en docs/evidencias y resultados detallados en test-results, excluido de Git. No guardan tokens, trazas ni perfiles de sesión. Incluyen fallos de conexión controlados solo en procesos locales, sin modificar los servicios ni sus listas de red.
+```powershell
+npm.cmd run test:browser
+node node_modules/playwright/cli.js test --config=playwright.scene.config.ts
+```
 
-## Seguridad y límites
-RLS permanece habilitado. Todas las operaciones privadas verifican sesión y autorización. MongoDB corre solo en servidor Node.js por TLS. Cookies HttpOnly/SameSite y Secure en producción; Zod estricto, comprobación de origen, lectura HTTP limitada y errores sin secretos.
+La primera orden cubre acceso/seguridad y motor en los puertos 3100/3101 sin servicios reales; la segunda ejecuta solo cámara y formularios con fixtures locales y solicitudes interceptadas. La [comprobación de conexiones](scripts/check-connections.mjs) realiza lecturas y guarda únicamente indicadores sin secretos.
 
-Las referencias entre proveedores se comprueban en el servicio; no son FK ni transacciones distribuidas y tienen ventanas de concurrencia. Los listados/dashboard están limitados a 1,000 registros. Se verificaron 20 estaciones reales por laboratorio en navegador; no hay benchmark de hardware modesto. La rama de segunda cuenta authenticated sin autorización está verificada; la renovación tras expiración prolongada sigue pendiente.
+`npm.cmd run test:live` es una prueba de integración **explícita**, no un paso normal de instalación: requiere configuración temporal y crea/elimina únicamente sus registros TEST. No se ejecuta para obtener capturas ni debe repetirse sobre bases ajenas. No se guardan credenciales ni sesiones en las evidencias versionadas. Las variables SEED_* y RLS_TEST_* son temporales y no se necesitan para usar la aplicación.
 
-## Evidencias y publicación
-[Explorador conectado a nube](docs/evidencias/nube-explorador-3d.png) · [Expediente del ciclo](docs/evidencias/nube-expediente-ciclo.png) · [Conteos persistidos](docs/evidencias/persistencia-nube.json).
+## Capturas representativas
 
-Los registros son sintéticos, pero la persistencia es real. Las imágenes de motor-3d-local.png/login-local.png pertenecen a pruebas locales previas y están diferenciadas en el informe.
+Todas las siguientes imágenes muestran registros demostrativos persistidos en los servicios reales, no datos de una institución. Se revisaron para publicación sin credenciales visibles.
 
-Repositorio únicamente local. Publicación, GitHub y Vercel requieren autorización posterior. No se ampliaron IP de Atlas ni privilegios del usuario de aplicación, no se contrataron servicios y no se modificaron configuraciones globales.
+### Dashboard
 
-## Revisión visual y capturas
-La última iteración refina interfaz, dashboard y laboratorio WebGL conservando las bases y operaciones actuales. Los comentarios en español explican la lógica propia para la defensa académica. Validaciones y límites en [VALIDACION.md](docs/VALIDACION.md#última-iteración-interfaz-motor-3d-y-documentación-interna-2026-12-06).
+![Dashboard y gráficas con registros demostrativos](docs/evidencias/mejora-dashboard.png)
 
-Para capturas reales, con la app ejecutándose en localhost:3000: `node scripts/capture-demo.mjs`. Iniciar sesión únicamente en la ventana local; el recorrido restante es automático y no modifica registros. Para repetir solo cámara y formularios aislados: `node node_modules/playwright/cli.js test --config=playwright.scene.config.ts`. No repetir seed ni pruebas live para generar imágenes.
+### Equipo seleccionado
+
+![Equipo seleccionado y panel de información](docs/evidencias/mejora-equipo-seleccionado.png)
+
+### Incidencias y conocimiento
+
+![Gestión de incidencias demostrativas](docs/evidencias/mejora-incidencias.png)
+
+![Procedimientos de la base de conocimiento](docs/evidencias/mejora-conocimiento.png)
+
+[Inicio de sesión](docs/evidencias/mejora-login.png) · [Resumen de captura](docs/evidencias/mejora-interfaz.json).
+
+Las imágenes con nombres de fixture/local y las pruebas aisladas están identificadas en el informe y no acreditan conexiones a la nube. Para regenerar capturas de solo lectura, con la app local en ejecución: `node scripts/capture-demo.mjs`; introducir las credenciales únicamente en la ventana local que abre el script.
+
+## Seguridad, límites y despliegue posterior
+
+RLS permanece habilitado. Las rutas privadas verifican usuario y autorización; MongoDB solo se consulta desde el servidor mediante TLS. Las mutaciones comprueban origen, esquema y relaciones; se limita el cuerpo HTTP a 64 KiB. Las cookies son HttpOnly/SameSite y Secure en producción.
+
+Los listados están limitados a 1,000 registros por entidad. Las relaciones entre proveedores se comprueban en el servicio, sin transacción distribuida ni FK entre nubes. El estado visual combina registros administrativos e incidencias; no detecta automáticamente fallos físicos. No hay benchmark de FPS ni certificación de hardware de baja capacidad.
+
+Preparación para Vercel: raíz de este proyecto, framework Next.js, Node.js 24.x, instalación npm ci y compilación npm run build. Configurar las cuatro variables normales directamente en la plataforma antes del build; no subir .env.local ni credenciales DEMO. .vercelignore excluye secretos, resultados y herramientas locales de futuros uploads. El acceso de salida a Atlas debe permanecer restringido y resolverse antes del despliegue sin abrir acceso universal ni contratar servicios dentro de esta fase.
+
+Repositorio público académico: [MauricioMurcia293847/labtrace-3d](https://github.com/MauricioMurcia293847/labtrace-3d). No hay despliegue Vercel ni URL pública de demostración.

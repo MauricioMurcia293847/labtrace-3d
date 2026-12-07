@@ -12,3 +12,8 @@ tests/
 scripts/
 supabase/
 *.tsbuildinfo
+
+next-env.d.ts
+.vercel/
+*.log
+.auth/

@@ -1,0 +1,19 @@
+{
+  "fecha": "2026-12-06T23:48:08.662Z",
+  "origen": "Aplicacion local conectada a Supabase y MongoDB Atlas reales; login humano",
+  "solo_lecturas": true,
+  "conteos": {
+    "laboratorios": 2,
+    "equipos": 40,
+    "incidencias": 7,
+    "soluciones": 3
+  },
+  "capturas": [
+    "mejora-login.png",
+    "mejora-dashboard.png",
+    "mejora-explorador-3d.png",
+    "mejora-equipo-seleccionado.png",
+    "mejora-incidencias.png",
+    "mejora-conocimiento.png"
+  ]
+}
